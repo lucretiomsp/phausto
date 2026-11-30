@@ -1,193 +1,117 @@
+"
+Tests of the Dx7 unit generators (Faust dx7 library 2.0 in librariesBundle/faustLibs/dx7). Each DSP test compiles one class; Dx7Algorithm is compiled for one algorithm only, since every one takes a few seconds.
+"
 Class {
 	#name : 'Dx7Test',
 	#superclass : 'TestCase',
-	#instVars : [
-		'dx7'
-	],
 	#category : 'Phausto-Tests',
 	#package : 'Phausto',
 	#tag : 'Tests'
 }
 
-{ #category : 'running' }
-Dx7Test >> setUp [
-	super setUp.
+{ #category : 'tests' }
+Dx7Test >> testAlgorithmAsDsp [
 
-	dx7 := Dx7Algo new
+	self deny: (Dx7Algorithm algorithm: 5) asDsp isNull
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7ALgorithm [
+Dx7Test >> testAlgorithmCode [
 
-	self deny: Dx7Algorithm new asBox isNull
+	(1 to: 32) do: [ :n |
+			| dx |
+			dx := Dx7Algorithm algorithm: n.
+			self assert: dx algorithm equals: n.
+			self assert: dx processExpression equals: 'process = dx.algorithm(' , n printString , ');' ]
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7AlgoNumber [
+Dx7Test >> testAlgorithmDefaultsToOne [
 
-	self deny: dx7 algoNumber asBox isNull 
+	self assert: Dx7Algorithm new algorithm equals: 1
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7EgLevels1 [
+Dx7Test >> testAlgorithmRejectsOutOfRange [
 
-	self assert: dx7 egLevels1 size equals: 6.
-	self assert: dx7 egLevels1  asBox isNull equals: false
+	self should: [ Dx7Algorithm algorithm: 0 ] raise: Error.
+	self should: [ Dx7Algorithm algorithm: 33 ] raise: Error.
+	self should: [ Dx7Algorithm algorithm: 2.5 ] raise: Error
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7EgLevels2 [
+Dx7Test >> testEnvAsDsp [
 
-	self assert: dx7 egLevels2 size equals: 6.
-	self assert: dx7 egLevels2  asBox isNull equals: false
+	self deny: Dx7Env new asDsp isNull
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7EgLevels3 [
+Dx7Test >> testFeedbackScaleAsDsp [
 
-	self assert: dx7 egLevels3 size equals: 6.
-	self assert: dx7 egLevels3  asBox isNull equals: false
+	self deny: (Dx7FeedbackScale new feedback: 5) asDsp isNull.
+	self deny: (Dx7FeedbackScale forAlgorithm: 32) asDsp isNull
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7EgLevels4 [
+Dx7Test >> testFeedbackScaleVariant [
 
-	self assert: dx7 egLevels4 size equals: 6.
-	self assert: dx7 egLevels4  asBox isNull equals: false
+	self assert: Dx7FeedbackScale new processExpression equals: 'process = dx.fdbkscalef;'.
+	#( 4 6 32 ) do: [ :n | self assert: (Dx7FeedbackScale forAlgorithm: n) processExpression equals: 'process = dx.fdbkscalef2;' ].
+	self assert: (Dx7FeedbackScale forAlgorithm: 5) processExpression equals: 'process = dx.fdbkscalef;'
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7EgRates1 [
+Dx7Test >> testLfoAsDsp [
 
-	self assert: dx7 egRates1 size equals: 6.
-	self assert: dx7 egRates1 asBox isNull equals: false
+	| lfo |
+	lfo := Dx7Lfo new.
+	self assert: lfo numberOfOutputs equals: 2.
+	self deny: lfo asDsp isNull
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7EgRates2 [
+Dx7Test >> testOpAsDsp [
 
-	self assert: dx7 egRate2 size equals: 6.
-	self assert: dx7 egRate2 asBox isNull equals: false
+	self deny: Dx7Op new asDsp isNull
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7EgRates3 [
+Dx7Test >> testOpLabelsAreUnique [
 
-	self assert: dx7 egRates3 size equals: 6.
-	self assert: dx7 egRates3 asBox isNull equals: false
+	| params labels |
+	params := Dx7Op new uiParameters.
+	labels := params values collect: [ :p | p label ].
+	self assert: labels asSet size equals: params size
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7EgRates4 [
+Dx7Test >> testOpSetter [
 
-	self assert: dx7 egRates4 size equals: 6.
-	self assert: dx7 egRates4 asBox isNull equals: false
+	| op |
+	op := Dx7Op new.
+	op
+		outLevel: 70;
+		lfoPitchModSens: 5.
+	self deny: op asDsp isNull
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7Feedback [
+Dx7Test >> testPitchEnvAsDsp [
 
-	self assert: dx7 feedback asBox isNull equals: false
+	self deny: (Dx7PitchEnv new level1: 99) asDsp isNull
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7Freq [
+Dx7Test >> testVolumeEnvAsDsp [
 
-	
-	self assert: dx7 freq asBox isNull equals: false
+	self deny: (Dx7VolumeEnv new outLevel: 80) asDsp isNull
 ]
 
 { #category : 'tests' }
-Dx7Test >> testDx7Gain [
+Dx7Test >> testVolumeEnvLabelsAreUnique [
 
-	
-	self assert: dx7 gain asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7Gate [
-
-	
-	self assert: dx7 gate asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7KeyAmpModeSensitivieties [
-
-   self assert: dx7 ampModSensitivities size equals: 6.
-	self assert: dx7 ampModSensitivities asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7KeyVelocities [
-
-self assert: dx7 keyVelocities size equals: 6.
-	self assert: dx7 keyVelocities asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7LFODelay [
-
-	self assert: dx7 lfoDelay  asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7LFODepth [
-
-	self assert: dx7 lfoDepth asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7LFOSpeed [
-
-	
-	self assert: dx7 lfoSpeed asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7Op [
-
-	self deny: Dx7Op new  asDsp  isNull
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7OpDetunes [
-
-	self assert: dx7 opDetunes size equals: 6.
-	self assert: dx7 opDetunes  asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7OpFrequencies [
-
-	self assert: dx7 opFrequencies size equals: 6.
-	self assert: dx7 opFrequencies asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDx7OpModes [
-
-	self assert: dx7 opModes size equals: 6.
-	self assert: dx7 opModes  asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDxOPDetunes [
-
-	self assert: dx7 opDetunes size equals: 6.
-	self assert: dx7 opDetunes asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDxOpRateScales [
-
-	self assert: dx7 opRateScales size equals: 6.
-	self assert: dx7 opRateScales asBox isNull equals: false
-]
-
-{ #category : 'tests' }
-Dx7Test >> testDxOutLevels [
-
-	self assert: dx7 outLevels size equals: 6.
-	self assert: dx7 outLevels asBox isNull equals: false
+	| params labels |
+	params := Dx7VolumeEnv new uiParameters.
+	labels := params values collect: [ :p | p label ].
+	self assert: labels asSet size equals: params size
 ]

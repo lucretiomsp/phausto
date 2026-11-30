@@ -1,25 +1,38 @@
 "
-##DX7 Operator. 
-Implements a phase-modulable sine wave oscillator connected to a DX7 envelope generator.
+# DX7 operator (dx.operator)
 
-##Parameters
+A phase-modulable sine oscillator driven by the DX7 amplitude envelope, with the DX7 LFO, pitch envelope, keyboard level/rate scaling and velocity. From the Faust dx7 library 2.0 (David Braun, after Dexed).
 
-**freq**: frequency of the oscillator
-**phaseMod**: phase deviation (-1 - 1)
-**outLevel**: preset output level (0-99)
-**egRate1**: preset envelope rate 1 (0-99)
-**egRate2**: preset envelope rate 2 (0-99)
-**egRate3**: preset envelope rate 3 (0-99)
-**egRate4**: preset envelope rate 4 (0-99)
-**egLevel1** preset envelope level 1 (0-99)
-**egLevel2**: preset envelope level 2 (0-99)
-**egLevel3**: preset envelope level 3 (0-99)
-**egLevel4**: preset envelope level 4 (0-99)
-**keyVelovity**: preset key velocity sensitivity (0-99)
-**rateScale**: preset envelope rate scale
-**type**: preset operator type
-**gain**: general gain
-g**ate**: trigger signal
+```language=Pharo
+op := Dx7Op new.
+op freqCoarse: 2; detune: 3; lfoWave: 4; lfoPMD: 30.
+op asDsp start.
+```
+
+## Parameters
+**mode**: 0 = ratio, 1 = fixed frequency
+**freqCoarse**: coarse frequency (0-31, 0 is a ratio of 0.5)
+**freqFine**: fine frequency (0-99)
+**detune**: detune (-7 - 7)
+**outLevel**: output level (0-99)
+**egRate1..egRate4**, **egLevel1..egLevel4**: amplitude envelope rates and levels (0-99)
+**keyVelSens**: key velocity sensitivity (0-7)
+**ampModSens**: amplitude modulation sensitivity (0-3)
+**rateScale**: envelope rate scaling (0-7)
+**breakpoint**: keyboard level scaling break point (0-99)
+**breakpointLDepth**, **breakpointRDepth**: scaling depths (0-99)
+**breakpointLCurve**, **breakpointRCurve**: scaling curves (0 = -LIN, 1 = -EXP, 2 = +EXP, 3 = +LIN)
+**lfoWave**: 0 = triangle, 1 = saw down, 2 = saw up, 3 = square, 4 = sine, 5 = sample & hold
+**lfoSpeed**, **lfoDelay**, **lfoPMD**, **lfoAMD**: LFO speed, delay, pitch and amplitude modulation depths (0-99)
+**lfoSync**: 1 = the LFO restarts on every note
+**lfoPitchModSens**: LFO pitch modulation sensitivity (0-7)
+**oscKeySync**: 1 = the oscillator phase restarts on every note
+**pitchEgRate1..4**, **pitchEgLevel1..4**: pitch envelope (0-99, level 50 = no shift)
+**transpose**: transpose in semitones (-24 - 24)
+**phaseMod**: phase modulation input (-1 - 1), patch another operator here
+**baseFreq**: frequency of the note (Hz)
+**gain**: note velocity (0-1)
+**gate**: note on
 
 "
 Class {
@@ -89,20 +102,16 @@ Dx7Op >> ampModSens: aNumberOrABoxOrASymbol [
 
 { #category : 'converting' }
 Dx7Op >> asBox [
-^ self mode , self freqCoarse , self freqFine , self detune
-	   , self outLevel
-	   , self egRate1 , self egRate2 , self egRate3 , self egRate4
-	   , self egLevel1 , self egLevel2 , self egLevel3 , self egLevel4
-	   , self keyVelSens , self ampModSens , self rateScale
-	   , self breakpoint , self breakpointLDepth , self breakpointRDepth
-	   , self breakpointLCurve , self breakpointRCurve
-	   , self lfoWave , self lfoSpeed , self lfoDelay
-	   , self lfoPMD , self lfoAMD , self lfoSync , self lfoPitchModSens
-	   , self oscKeySync
-	   , self pitchEgRate1 , self pitchEgRate2 , self pitchEgRate3 , self pitchEgRate4
-	   , self pitchEgLevel1 , self pitchEgLevel2 , self pitchEgLevel3 , self pitchEgLevel4
-	   , self transpose
-	   , self phaseMod , self baseFreq , self gain , self gate	connectTo: self code asBox
+
+	^ self mode asBox , self freqCoarse asBox , self freqFine asBox , self detune asBox , self outLevel asBox , self egRate1 asBox
+	  , self egRate2 asBox , self egRate3 asBox , self egRate4 asBox , self egLevel1 asBox , self egLevel2 asBox
+	  , self egLevel3 asBox , self egLevel4 asBox , self keyVelSens asBox , self ampModSens asBox , self rateScale asBox
+	  , self breakpoint asBox , self breakpointLDepth asBox , self breakpointRDepth asBox , self breakpointLCurve asBox
+	  , self breakpointRCurve asBox , self lfoWave asBox , self lfoSpeed asBox , self lfoDelay asBox , self lfoPMD asBox
+	  , self lfoAMD asBox , self lfoSync asBox , self lfoPitchModSens asBox , self oscKeySync asBox , self pitchEgRate1 asBox
+	  , self pitchEgRate2 asBox , self pitchEgRate3 asBox , self pitchEgRate4 asBox , self pitchEgLevel1 asBox
+	  , self pitchEgLevel2 asBox , self pitchEgLevel3 asBox , self pitchEgLevel4 asBox , self transpose asBox , self phaseMod asBox
+	  , self baseFreq asBox , self gain asBox , self gate asBox connectTo: self code asBox
 ]
 
 { #category : 'accessing' }
@@ -347,49 +356,36 @@ Dx7Op >> gate [
 ]
 
 { #category : 'accessing' }
-Dx7Op >> gate: anObject [
+Dx7Op >> gate: aNumberOrABoxOrASymbol [
 
-	gate := anObject
+	<paramSetter>
+	self paramSetter value: aNumberOrABoxOrASymbol
 ]
 
 { #category : 'initialization' }
 Dx7Op >> initialize [
 
 	super initialize.
-	importStatement := 'op = library("operator.lib");'.
-	processExpression := 'process = op.operator;'.
+	processExpression := 'process = dx.operator;'.
 	self initializeEgLevels.
 	self initializeEgRates.
-	self initializePitchEgLevels .
-	self initializePitchEgRates .
+	self initializePitchEgLevels.
+	self initializePitchEgRates.
 	self initializeMiscParameters.
 	self initializeBreakPoints.
 	self initializeLfos.
-	baseFreq := PhHSlider new
-		            label: self label , 'Freq'
-		            values: #( 440 20 900 0.1 )
+	baseFreq := PhHSlider new label: self label , 'Freq' values: #( 440 20 4000 0.01 )
 ]
 
 { #category : 'initialization' }
 Dx7Op >> initializeBreakPoints [
 
-breakpoint := PhHSlider new
-		           label: self label , 'bPointDepthL'
-		           values: #( 0 0 34 1 ).
-	breakpointLDepth := PhHSlider new
-		           label: self label , 'bPointDepthL'
-		           values: #( 0 0 99 1 ).
-	breakpointRDepth := PhHSlider new
-		           label: self label , 'bPointDepthR'
-		           values: #( 0 0 99 1 ).
-		breakpointLCurve := PhNumEntry new
-		           label: self label , 'bPointCurveL'
-		           values: #( 0 0 3 1 ).
-			breakpointRCurve := PhNumEntry new
-		           label: self label , 'bPointCurveR'
-		           values: #( 0 0 3 1 ).
-	
-	
+	breakpoint := PhHSlider new label: self label , 'Breakpoint' values: #( 0 0 99 1 ).
+	breakpointLDepth := PhHSlider new label: self label , 'BreakpointLDepth' values: #( 0 0 99 1 ).
+	breakpointRDepth := PhHSlider new label: self label , 'BreakpointRDepth' values: #( 0 0 99 1 ).
+	"curves: 0 = -LIN, 1 = -EXP, 2 = +EXP, 3 = +LIN"
+	breakpointLCurve := PhNumEntry new label: self label , 'BreakpointLCurve' values: #( 0 0 3 1 ).
+	breakpointRCurve := PhNumEntry new label: self label , 'BreakpointRCurve' values: #( 0 0 3 1 )
 ]
 
 { #category : 'initialization' }
@@ -432,117 +428,62 @@ Dx7Op >> initializeEgLevels [
 { #category : 'initialization' }
 Dx7Op >> initializeEgRates [
 
-	rateScale := PhHSlider new
-		             label: self label , 'RateScale'
-		             values: #( 0 0 9 1 ).
-	egRate1 := PhHSlider new
-		           label: self label , 'R1'
-		           values: #( 72 0 99 1 ).
-	egRate2 := PhHSlider new
-		           label: self label , 'R2'
-		           values: #( 75 0 99 1 ).
-	egRate3 := PhHSlider new
-		           label: self label , 'R3'
-		           values: #( 49 0 99 1 ).
-	egRate4 := PhHSlider new
-		           label: self label , 'R4'
-		           values: #( 71 0 99 1 )
+	rateScale := PhHSlider new label: self label , 'RateScale' values: #( 0 0 7 1 ).
+	egRate1 := PhHSlider new label: self label , 'R1' values: #( 72 0 99 1 ).
+	egRate2 := PhHSlider new label: self label , 'R2' values: #( 75 0 99 1 ).
+	egRate3 := PhHSlider new label: self label , 'R3' values: #( 49 0 99 1 ).
+	egRate4 := PhHSlider new label: self label , 'R4' values: #( 71 0 99 1 )
 ]
 
 { #category : 'initialization' }
 Dx7Op >> initializeLfos [
+	"wave: 0 = triangle, 1 = saw down, 2 = saw up, 3 = square, 4 = sine, 5 = sample & hold"
 
-	lfoSync := PhNumEntry new
-		           label: self label , 'LfoSync'
-		           values: #( 0 0 1 1 ).
-	lfoWave := PhNumEntry new
-		           label: self label , 'LfoWave'
-		           values: #( 0 0 5 1 ).
-	lfoSpeed := PhHSlider new
-		            label: self label , 'LfoSpeed'
-		            values: #( 0 0 99 1 ).
-	lfoDelay := PhHSlider new
-		            label: self label , 'LfoDelay'
-		            values: #( 0 0 99 1 ).
-	lfoAMD := PhHSlider new
-		          label: self label , 'LfoAMD'
-		          values: #( 0 0 99 1 ).
-	lfoPMD := PhHSlider new
-		          label: self label , 'LfoPMD'
-		          values: #( 0 0 99 1 ).
-	lfoPitchModSens := PhNumEntry new
-		                   label: self label , 'LfoWave'
-		                   values: #( 0 0 7 1 )
+	lfoWave := PhNumEntry new label: self label , 'LfoWave' values: #( 0 0 5 1 ).
+	lfoSpeed := PhHSlider new label: self label , 'LfoSpeed' values: #( 35 0 99 1 ).
+	lfoDelay := PhHSlider new label: self label , 'LfoDelay' values: #( 0 0 99 1 ).
+	lfoPMD := PhHSlider new label: self label , 'LfoPMD' values: #( 0 0 99 1 ).
+	lfoAMD := PhHSlider new label: self label , 'LfoAMD' values: #( 0 0 99 1 ).
+	lfoSync := PhNumEntry new label: self label , 'LfoSync' values: #( 1 0 1 1 ).
+	lfoPitchModSens := PhHSlider new label: self label , 'LfoPitchModSens' values: #( 3 0 7 1 )
 ]
 
 { #category : 'initialization' }
 Dx7Op >> initializeMiscParameters [
+	"mode: 0 = ratio, 1 = fixed frequency"
 
-	mode := PhNumEntry new
-		        label: self label , 'Mode'
-		        values: #( 0 0 1 1 ).
-	oscKeySync := PhNumEntry new
-		              label: self label , 'OscKeySync'
-		              values: #( 0 0 1 1 ).
+	mode := PhNumEntry new label: self label , 'Mode' values: #( 0 0 1 1 ).
+	oscKeySync := PhNumEntry new label: self label , 'OscKeySync' values: #( 1 0 1 1 ).
 	gate := PhButton new label: self label , 'Gate'.
-	gain := PhHSlider new
-		        label: self label , 'Gain'
-		        values: #( 0.5 0 1 0.001 ).
-	keyVelSens := PhHSlider new
-		              label: self label , 'KeyVel'
-		              values: #( 0 0 99 1 ).
+	"gain works as the note velocity (0-1)"
+	gain := PhHSlider new label: self label , 'Gain' values: #( 0.8 0 1 0.001 ).
+	keyVelSens := PhHSlider new label: self label , 'KeyVelSens' values: #( 0 0 7 1 ).
+	ampModSens := PhNumEntry new label: self label , 'AmpModSens' values: #( 0 0 3 1 ).
 	phaseMod := 0 asBox.
-		freqCoarse := PhHSlider new
-		              label: self label , 'FreqCoarse'
-		              values: #( 0 0 31 1 ).
-		freqFine := PhHSlider new
-		              label: self label , 'FreqFine'
-		              values: #( 0 0 31 1 ).
-			detune := PhHSlider new
-		              label: self label , 'Detune'
-		              values: #( 0 -7 7 1 ).
-	transpose := PhHSlider new
-		             label: self label , 'Transpose'
-		             values: #( 0 -12 12 1 ).
-		ampModSens := oscKeySync := PhNumEntry new
-		              label: self label , 'AmpModSens'
-		              values: #( 0 0 3 1 ).
+	"coarse 0 is a ratio of 0.5, 1 a ratio of 1"
+	freqCoarse := PhHSlider new label: self label , 'FreqCoarse' values: #( 1 0 31 1 ).
+	freqFine := PhHSlider new label: self label , 'FreqFine' values: #( 0 0 99 1 ).
+	detune := PhHSlider new label: self label , 'Detune' values: #( 0 -7 7 1 ).
+	transpose := PhHSlider new label: self label , 'Transpose' values: #( 0 -24 24 1 )
 ]
 
 { #category : 'initialization' }
 Dx7Op >> initializePitchEgLevels [
+	"level 50 is the unshifted pitch"
 
-	
-	pitchEgLevel1 := PhHSlider new
-		            label: self label , 'pitchEGL1'
-		            values: #( 99 0 99 1 ).
-	pitchEgLevel2 := PhHSlider new
-		            label: self label , 'pitchEGL2'
-		            values: #( 88 0 99 1 ).
-	pitchEgLevel3 := PhHSlider new
-		            label: self label , 'pitchEGL3'
-		            values: #( 96 0 99 1 ).
-	pitchEgLevel4 := PhHSlider new
-		            label: self label , 'pitchEGL4'
-		            values: #( 0 0 99 1 )
+	pitchEgLevel1 := PhHSlider new label: self label , 'PitchEgL1' values: #( 50 0 99 1 ).
+	pitchEgLevel2 := PhHSlider new label: self label , 'PitchEgL2' values: #( 50 0 99 1 ).
+	pitchEgLevel3 := PhHSlider new label: self label , 'PitchEgL3' values: #( 50 0 99 1 ).
+	pitchEgLevel4 := PhHSlider new label: self label , 'PitchEgL4' values: #( 50 0 99 1 )
 ]
 
 { #category : 'initialization' }
 Dx7Op >> initializePitchEgRates [
 
-	
-	pitchEgRate1 := PhHSlider new
-		           label: self label , 'pitchEgR1'
-		           values: #( 72 0 99 1 ).
-	pitchEgRate2 := PhHSlider new
-		           label: self label , 'pitchEgR2'
-		           values: #( 75 0 99 1 ).
-	pitchEgRate3 := PhHSlider new
-		           label: self label , 'pitchEgR3'
-		           values: #( 49 0 99 1 ).
-	pitchEgRate4 := PhHSlider new
-		           label: self label , 'pitchEgR4'
-		           values: #( 71 0 99 1 )
+	pitchEgRate1 := PhHSlider new label: self label , 'PitchEgR1' values: #( 99 0 99 1 ).
+	pitchEgRate2 := PhHSlider new label: self label , 'PitchEgR2' values: #( 99 0 99 1 ).
+	pitchEgRate3 := PhHSlider new label: self label , 'PitchEgR3' values: #( 99 0 99 1 ).
+	pitchEgRate4 := PhHSlider new label: self label , 'PitchEgR4' values: #( 99 0 99 1 )
 ]
 
 { #category : 'accessing' }
@@ -604,9 +545,10 @@ Dx7Op >> lfoPitchModSens [
 ]
 
 { #category : 'accessing' }
-Dx7Op >> lfoPitchModSens: anObject [
+Dx7Op >> lfoPitchModSens: aNumberOrABoxOrASymbol [
 
-	lfoPitchModSens := anObject
+	<paramSetter>
+	self paramSetter value: aNumberOrABoxOrASymbol
 ]
 
 { #category : 'accessing' }
@@ -681,9 +623,10 @@ Dx7Op >> outLevel [
 ]
 
 { #category : 'accessing' }
-Dx7Op >> outLevel: anObject [
+Dx7Op >> outLevel: aNumberOrABoxOrASymbol [
 
-	outLevel := anObject
+	<paramSetter>
+	self paramSetter value: aNumberOrABoxOrASymbol
 ]
 
 { #category : 'accessing' }
