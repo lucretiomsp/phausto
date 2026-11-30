@@ -49,6 +49,18 @@ PhList >> asBox [
 	^ result
 ]
 
+{ #category : 'faust' }
+PhList >> asFaustArgument [
+	"my items in parallel, written as Faust code: (a, b, c). Lets text-based Faust functions (routes, physical models) take a PhZeroList built with , as input"
+
+	^ String streamContents: [ :stream |
+		  stream << '('.
+		  self items
+			  do: [ :each | stream << each asFaustArgument ]
+			  separatedBy: [ stream << ', ' ].
+		  stream << ')' ]
+]
+
 { #category : 'public - line' }
 PhList >> connectTo: aBox [
 

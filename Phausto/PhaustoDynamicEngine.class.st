@@ -70,7 +70,7 @@ PhaustoDynamicEngine class >> sampleRate [
 PhaustoDynamicEngine >> createDsp: aFaustCode [
 
 	| myArgv |
-	myArgv := ExternalAddress arrayOfStringsFrom: #( '-I' 'librariesBundle/faustLibs' ).
+	myArgv := ExternalAddress arrayOfStringsFrom: BoxAPI faustImportArguments.
 
 	myArgv asInteger traceCr.
 
@@ -80,18 +80,18 @@ PhaustoDynamicEngine >> createDsp: aFaustCode [
 
 { #category : 'creating' }
 PhaustoDynamicEngine >> createDsp: aFaustCode arguments: argv [
+	"argv must hold the 4 strings of BoxAPI class>>faustImportArguments"
 
-  ^ self ffiCall: #(DSP* createDsp (const char* 'MyApp',  const char* aFaustCode, int 2, void * argv , const char* '', int -1))
-
-
+  ^ self ffiCall: #(DSP* createDsp (const char* 'MyApp',  const char* aFaustCode, int 4, void * argv , const char* '', int -1))
 ]
 
 { #category : 'creating' }
 PhaustoDynamicEngine >> createDsp: aFaustCode arguments: argv customName: anAppName [
+	"argv must hold the 4 strings of BoxAPI class>>faustImportArguments"
 
 	^ self ffiCall:
 		  #( DSP * createDsp #( const char * anAppName , const char * aFaustCode
-		        , int 2 , void * argv , const char * '' , int -1 ) )
+		        , int 4 , void * argv , const char * '' , int -1 ) )
 ]
 
 { #category : 'creating' }
@@ -111,10 +111,9 @@ PhaustoDynamicEngine >> createDsp: anAppName content: aFaustCode [
 PhaustoDynamicEngine >> createDsp: aFaustCode withName: aName [
 | myArgv |
 
-myArgv := ExternalAddress arrayOfStringsFrom: #('-I' 'librariesBundle/faustLibs') .
+myArgv := ExternalAddress arrayOfStringsFrom: BoxAPI faustImportArguments.
 ^ [ self createDsp: aFaustCode arguments: myArgv customName: aName ]
   ensure: [ myArgv freeArrayOfStrings ]
-
 ]
 
 { #category : 'creating' }

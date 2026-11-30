@@ -17,6 +17,13 @@ Class {
 }
 
 { #category : 'accessing' }
+BoxAPI class >> faustImportArguments [
+	"Include path given to libfaust. The dx7 libraries live in their own folder and import each other by bare name (import(""operator.lib"")), so that folder must be on the path too"
+
+	^ #( '-I' 'librariesBundle/faustLibs' '-I' 'librariesBundle/faustLibs/dx7' )
+]
+
+{ #category : 'accessing' }
 BoxAPI class >> ffiLibrary [ 
 ^ self class
 ]
@@ -179,8 +186,7 @@ BoxAPI >> boxFloor [
 BoxAPI >> boxFromString: aFaustCode inputs: inputs outputs: outputs buffer: buffer [
 
 	| myArgv |
-	myArgv := ExternalAddress arrayOfStringsFrom:
-		          #( '-I' 'librariesBundle/faustLibs' ).
+	myArgv := ExternalAddress arrayOfStringsFrom: self class faustImportArguments.
 	
 	'myArgv: ' trace.
 	myArgv asInteger traceCr.
@@ -196,12 +202,13 @@ BoxAPI >> boxFromString: aFaustCode inputs: inputs outputs: outputs buffer: buff
 
 { #category : 'creation' }
 BoxAPI >> boxFromString: aFaustCode inputs: inputs outputs: outputs buffer: buffer arguments: argv [
+	"argv must hold the 4 strings of BoxAPI class>>faustImportArguments"
 
 	self createLibContext.
 	
 	^ self ffiCall:
 		  #( #PhBox * CDSPToBoxes #( const char * 'MyApp' , const char * aFaustCode
-		        , int 2 , void * argv , void * inputs , void * outputs
+		        , int 4 , void * argv , void * inputs , void * outputs
 		        , ByteArray buffer ) )
 ]
 
