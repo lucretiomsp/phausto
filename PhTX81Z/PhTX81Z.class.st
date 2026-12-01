@@ -268,6 +268,21 @@ PhTX81Z >> patch [
 	^ patch copy
 ]
 
+{ #category : 'programs' }
+PhTX81Z >> patchName: aString [
+	"rename the patch I play (10 characters, as on the hardware); the sound stays"
+
+	| name |
+	name := aString size > 10
+		        ifTrue: [ aString first: 10 ]
+		        ifFalse: [ aString ].
+	name = patch name ifTrue: [ ^ self ].
+	patch name: name.
+	self announce: (PhTX81ZPatchRenamed new
+			 name: name;
+			 yourself)
+]
+
 { #category : 'parameters' }
 PhTX81Z >> pitchBend [
 
