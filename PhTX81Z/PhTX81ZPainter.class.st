@@ -130,6 +130,17 @@ PhTX81ZPainter >> fillRoundedRect: aRectangle top: aTopRadius bottom: aBottomRad
 		to: anotherPoint
 ]
 
+{ #category : 'filling' }
+PhTX81ZPainter >> fillSvgPath: aString from: anOrigin color: aColor [
+	"SVG path data (M, L, H, V, C, Q, A, Z... absolute or relative), with anOrigin of its coordinates at my origin"
+
+	canvas restoreContextAfter: [
+		canvas pathTranslate: anOrigin negated.
+		self
+			fill: [ :cairo | (BlSvgPathParser on: aString readStream handler: (BASvgPathDrawHandler on: cairo)) readUpToEnd ]
+			color: aColor ]
+]
+
 { #category : 'effects' }
 PhTX81ZPainter >> innerShadowIn: aRectangle radius: aNumber depth: aDepth alpha: anAlpha [
 	"an inset shadow from the top edge, as the CSS 'inset 0 Npx ...' shadows of the recesses"
@@ -325,6 +336,17 @@ PhTX81ZPainter >> text: aString rightAt: aRightX baseline: aBaseline size: aSize
 	| width |
 	width := self widthOf: aString size: aSize spacing: aSpacing.
 	^ self text: aString at: aRightX - width @ aBaseline size: aSize spacing: aSpacing color: aColor
+]
+
+{ #category : 'transformations' }
+PhTX81ZPainter >> translateTo: aPoint scale: aNumber during: aBlock [
+	"draw what aBlock draws moved to aPoint and scaled by aNumber"
+
+	canvas restoreContextAfter: [
+		canvas
+			pathTranslate: aPoint;
+			pathScale: aNumber asPoint.
+		aBlock value ]
 ]
 
 { #category : 'text' }

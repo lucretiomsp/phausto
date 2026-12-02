@@ -47,8 +47,9 @@ PhTX81ZDspPort >> compile [
 
 { #category : 'lifecycle' }
 PhTX81ZDspPort >> destroy [
+	"stop the audio first: freeing a DSP the audio thread still renders crashes the VM"
 
-	isRunning := false.
+	self stop.
 	dsp ifNotNil: [ dsp destroy ]
 ]
 

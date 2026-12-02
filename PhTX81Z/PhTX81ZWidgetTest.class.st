@@ -181,14 +181,18 @@ PhTX81ZWidgetTest >> testVoiceList [
 ]
 
 { #category : 'tests' }
-PhTX81ZWidgetTest >> testWordmarkFitsItsGrid [
+PhTX81ZWidgetTest >> testWordmarkIsDrawn [
+	"the Cmajor wordmark, 34 pixels high, fills its box with cream and leaves the counters of its letters empty"
 
-	| xs ys |
-	xs := PhTX81ZPanel wordmarkPolygons flatCollect: [ :each | (1 to: each size by: 2) collect: [ :i | each at: i ] ].
-	ys := PhTX81ZPanel wordmarkPolygons flatCollect: [ :each | (2 to: each size by: 2) collect: [ :i | each at: i ] ].
-	self assert: xs min equals: 0.
-	self assert: xs max equals: PhTX81ZPanel wordmarkWidth.
-	self assert: ys min equals: 0.
-	self assert: ys max equals: 100.
-	PhTX81ZPanel wordmarkPolygons do: [ :each | self assert: each size even ]
+	| extent canvas form inked |
+	extent := (PhTX81ZPanel wordmarkBounds extent * PhTX81ZPanel wordmarkScale) rounded.
+	self assert: extent y equals: 34.
+	canvas := AeCanvas extent: extent.
+	canvas clear: Color black.
+	PhTX81ZPanel new paintWordmarkAt: 0 @ 0 on: (PhTX81ZPainter on: canvas).
+	form := canvas asForm.
+	inked := (0 to: extent x - 1) inject: 0 into: [ :sum :x |
+		sum + ((0 to: extent y - 1) count: [ :y | (form colorAt: x @ y) luminance > 0.5 ]) ].
+	self assert: inked > (extent x * extent y / 10).
+	self assert: inked < (extent x * extent y * 3 / 4)
 ]
