@@ -155,6 +155,11 @@ PhTX81ZControlTest >> testSetValueReportsNothing [
 { #category : 'tests' }
 PhTX81ZControlTest >> testSizes [
 
-	self assert: (self knob: 'Algorithm') extent equals: 50 @ 64.
-	self assert: (self fader: 'Osc 1 Level') extent equals: 40 @ 188
+	| knob fader |
+	knob := self knob: 'Algorithm'.
+	fader := self fader: 'Osc 1 Level'.
+	knob forceLayout.
+	fader forceLayout.
+	self assert: knob extent equals: 50 @ 64.
+	self assert: fader extent equals: 40 @ 188
 ]

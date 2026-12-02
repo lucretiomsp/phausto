@@ -50,7 +50,7 @@ PhTX81ZLcdTest >> testExtentIsTheWebCanvas [
 PhTX81ZLcdTest >> testFont [
 
 	self assert: (lcd glyphFor: $A) equals: #( 2r01110 2r10001 2r10001 2r10001 2r11111 2r10001 2r10001 0 ).
-	self assert: (lcd glyphFor: $_) last: 2 equals: #( 2r11111 0 ).
+	self assert: ((lcd glyphFor: $_) last: 2) equals: #( 2r11111 0 ).
 	"an unknown character shows as ?"
 	self assert: (lcd glyphFor: (Character value: 233)) equals: (lcd glyphFor: $?).
 	self assert: (PhTX81ZLcd isDisplayable: $z).

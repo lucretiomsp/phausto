@@ -502,12 +502,14 @@ PhTX81ZPanel >> nextButton [
 PhTX81ZPanel >> open [
 	"a window fitted to the screen: the panel keeps its proportions, scaled as a whole, as the web view does; closing the window detaches me from the synth"
 
-	| space scale host |
+	| space scale extent host |
 	scale := self scaleToFit: self screenExtent - (40 @ 80).
+	"computed, not read back: an element's extent is 0 until it is laid out"
+	extent := (self class designExtent * scale) rounded.
 	host := BlElement new
 		        background: PhTX81ZTheme background;
 		        layout: BlBasicLayout new;
-		        extent: self class designExtent * scale;
+		        extent: extent;
 		        yourself.
 	self transformDo: [ :t |
 		t topLeftOrigin.
@@ -515,7 +517,7 @@ PhTX81ZPanel >> open [
 	host addChild: self.
 	space := BlSpace new.
 	space title: 'TX81Z'.
-	space extent: host extent.
+	space extent: extent.
 	space root
 		background: PhTX81ZTheme background;
 		layout: BlBasicLayout new;

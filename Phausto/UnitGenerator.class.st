@@ -519,3 +519,13 @@ UnitGenerator >> updateProcessExpressionWith: aConstant [
 
 	processExpression := peStream contents
 ]
+
+{ #category : 'connecting' }
+UnitGenerator >> ~ aUnitGenerator [
+	"Faust recursive composition (~). Like + - * / and splitTo:, it only records the operation: the boxes are made later, when asBox is sent to the result.
+	(forward ~ feedback): the outputs of feedback come back, one sample later, into the first inputs of forward"
+
+	^ PhRecursiveOperation new
+		  forward: self;
+		  feedback: aUnitGenerator
+]

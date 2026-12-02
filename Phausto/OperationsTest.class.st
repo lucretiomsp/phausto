@@ -7,6 +7,27 @@ Class {
 }
 
 { #category : 'tests' }
+OperationsTest >> testPatchedRecursionAsDsp [
+	"source => (forward ~ feedback) is source : (forward ~ feedback)"
+
+	| echo dsp |
+	echo := (PhSmoothDelay new input: (PhAdder new
+			          inputL: Wire new;
+			          inputR: Wire new)) ~ (PhMultiplicator new
+		         inputL: Wire new;
+		         inputR: (PhHSlider new
+				          label: 'feedback'
+				          init: 0.5
+				          min: 0
+				          max: 1.09
+				          step: 0.01)).
+	dsp := (PinkNoise new => echo) asDsp.
+	self deny: dsp isNull.
+	self assert: dsp numberOfInputs equals: 0.
+	self assert: dsp numberOfOutputs equals: 1
+]
+
+{ #category : 'tests' }
 OperationsTest >> testPhAdderAsDsp [
 
 	self deny: PhAdder new asDsp isNull
@@ -43,6 +64,12 @@ OperationsTest >> testPhPowerAsDsp [
 ]
 
 { #category : 'tests' }
+OperationsTest >> testPhRecursiveOperationAsDsp [
+
+	self deny: PhRecursiveOperation new asDsp isNull
+]
+
+{ #category : 'tests' }
 OperationsTest >> testPhSplitOperationAsDsp [
 
 	self deny: PhSplitOperation new asDsp isNull
@@ -70,6 +97,45 @@ OperationsTest >> testSum3UgensAsDsp [
 | sum |
 sum := SquareOsc new + TriOsc  new + SineOsc  new.
 	self deny: sum asDsp isNull
+]
+
+{ #category : 'tests' }
+OperationsTest >> testTildeFeedbackDelayAsDsp [
+	"(+ : de.sdelay(N, interp, dtime)) ~ *(fback)"
+
+	| echo dsp |
+	echo := (PhSmoothDelay new input: (PhAdder new
+			          inputL: Wire new;
+			          inputR: Wire new)) ~ (PhMultiplicator new
+		         inputL: Wire new;
+		         inputR: (PhHSlider new
+				          label: 'feedback'
+				          init: 0.5
+				          min: 0
+				          max: 1.09
+				          step: 0.01)).
+	dsp := echo asDsp.
+	self deny: dsp isNull.
+	self assert: dsp numberOfInputs equals: 1.
+	self assert: dsp numberOfOutputs equals: 1
+]
+
+{ #category : 'tests' }
+OperationsTest >> testTildeRecordsTheOperation [
+	"~ only records forward and feedback, no box is made before asBox"
+
+	| forward feedback recursion |
+	forward := PhAdder new
+		           inputL: Wire new;
+		           inputR: Wire new.
+	feedback := PhMultiplicator new
+		            inputL: Wire new;
+		            inputR: 0.5 asBox.
+	recursion := forward ~ feedback.
+	self assert: recursion class equals: PhRecursiveOperation.
+	self assert: recursion forward identicalTo: forward.
+	self assert: recursion feedback identicalTo: feedback.
+	self assert: recursion input isNil
 ]
 
 { #category : 'tests' }

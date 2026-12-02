@@ -14,6 +14,7 @@ PhTX81ZWidgetTest >> testChartCells [
 
 	| chart selected |
 	chart := PhTX81ZAlgorithmChart new.
+	chart forceLayout.
 	self assert: chart extent equals: 336 @ 224.
 	self assert: (chart cellAt: 10 @ 10) equals: 1.
 	self assert: (chart cellAt: 300 @ 200) equals: 8.
@@ -123,8 +124,9 @@ PhTX81ZWidgetTest >> testNameEditor [
 	editor backspace.
 	self assert: editor name equals: 'MatelyBa'.
 	editor left; left.
+	"the cursor on the B: delete pulls the rest left"
 	editor delete.
-	self assert: editor text equals: 'MatelyB   '.
+	self assert: editor text equals: 'Matelya   '.
 	"typing past the end overwrites the last character"
 	editor := PhTX81ZNameEditor on: 'ABCDEFGHIJ'.
 	12 timesRepeat: [ editor type: $x ].

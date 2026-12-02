@@ -12,6 +12,13 @@ Class {
 	#tag : 'Tests'
 }
 
+{ #category : 'testing' }
+PhTX81ZDspResource >> isAvailable [
+	"a resource kept in a saved image holds a dead native DSP after a restart"
+
+	^ port notNil and: [ port isCompiled ]
+]
+
 { #category : 'accessing' }
 PhTX81ZDspResource >> port [
 

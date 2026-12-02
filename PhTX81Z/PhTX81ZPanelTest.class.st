@@ -41,10 +41,11 @@ PhTX81ZPanelTest >> tearDown [
 
 { #category : 'tests' }
 PhTX81ZPanelTest >> testAControlPerVisibleParameter [
-	"every parameter but the pitch wheel, which is a wheel"
+	"every parameter but the pitch wheel (a wheel) and the algorithm (the chart), as on the web panel"
 
-	self assert: panel controls size equals: PhTX81ZParameter all size - 1.
-	self deny: (panel controls includesKey: 'Pitch Bend')
+	self assert: panel controls size equals: PhTX81ZParameter all size - 2.
+	self deny: (panel controls includesKey: 'Pitch Bend').
+	self deny: (panel controls includesKey: 'Algorithm')
 ]
 
 { #category : 'tests' }
@@ -160,7 +161,10 @@ PhTX81ZPanelTest >> testOpensInAWindow [
 	[ space isOpened or: [ Time millisecondClockValue > deadline ] ] whileFalse: [ 20 milliSeconds wait ].
 	self assert: space isOpened.
 	self assert: panel space identicalTo: space.
-	self assert: space extent <= (panel screenExtent max: PhTX81ZPanel designExtent)
+	"the whole panel, scaled to fit the screen, keeping its proportions"
+	self assert: space extent <= (panel screenExtent max: PhTX81ZPanel designExtent).
+	self assert: space extent x >= 600.
+	self assert: ((space extent x / space extent y) asFloat closeTo: (1430 / 768) asFloat precision: 0.01)
 ]
 
 { #category : 'tests' }
@@ -175,6 +179,7 @@ PhTX81ZPanelTest >> testParameterDisplayOfAWaveform [
 { #category : 'tests' }
 PhTX81ZPanelTest >> testParameterDisplayWithBarGraph [
 
+	synth operator: 1 at: 'Level' put: 50.
 	synth operator: 1 at: 'Level' put: 99.
 	self assert: panel lcd line1 equals: 'OP1 Out Level   '.
 	"9 cells of bar graph, all full, then the value"
