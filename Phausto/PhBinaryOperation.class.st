@@ -1,5 +1,6 @@
 "
 Super class for Phausto binary operations.
+By default the two inputs are two Wires
 These operations implemented in the toolkit keep the conversion into PhBoxes before Dsp cobversion
 "
 Class {
@@ -26,8 +27,8 @@ PhBinaryOperation >> asBox [
 PhBinaryOperation >> initialize [
 
 	super initialize.
-	inputL := 1.
-	inputR := 1
+	inputL := Wire new.
+	inputR := Wire new
 ]
 
 { #category : 'as yet unclassified' }

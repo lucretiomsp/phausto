@@ -13,13 +13,17 @@ I announce each change (`PhTX81ZParameterChanged`, `PhTX81ZPatchLoaded`) so that
 | tx |
 tx := PhTX81Z new.
 tx start.
+""open the UI""
+tx open.
+
+""if you want to control the TX81Z from the playground""
 tx program: 'A01'.
 tx noteOn: 60 velocity: 100.
 tx noteOff: 60.
 tx playNote: 64 velocity: 90 duration: 500 milliSeconds.
 tx operator: 2 at: 'Level' put: 85.
 tx algorithm: 5.
-tx open.
+
 tx destroy.
 ```
 "
