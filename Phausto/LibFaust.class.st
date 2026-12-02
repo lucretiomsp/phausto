@@ -60,6 +60,19 @@ fileOutput := FileLocator documents asAbsolute pathString .
 ]
 
 { #category : 'export - cmajor' }
+LibFaust >> createCMajorFileFromString: aString buffer: errorMsg argumentCount: argc arguments: argv [
+	"libfaust writes aString as Cmajor, as told by the argc C strings in argv."
+
+	^ self ffiCall:
+		  #( bool generateCAuxFilesFromString
+		     ( const char * 'MyApp',
+		       const char * aString,
+		       int argc,
+		       void * argv,
+		       ByteArray errorMsg ) )
+]
+
+{ #category : 'export - cmajor' }
 LibFaust >> createCMajorFileFromString: aString buffer: errorMsg arguments: argv [ 
 
 ^ self ffiCall:
@@ -75,8 +88,12 @@ LibFaust >> createCMajorFileFromString: aString buffer: errorMsg arguments: argv
 
 { #category : 'export - cmajor' }
 LibFaust >> createCMajorFileFromString: aString buffer: errorMsg withName: aName [
+	"Writes <Documents>/cmajorPatches/<aName>/<aName>.cmajor: the Faust processor alone,
+	 class named aName, with no architecture file around it. -lang cmajor-poly only
+	 names the parameter endpoints event_<label> (plain cmajor names them after the Faust
+	 internal variables, eventfHslider0); without -a nothing polyphonic is added."
 
-	| myArgv fileOutput cmajorPatchesDir patchDir |
+	| arguments myArgv fileOutput cmajorPatchesDir patchDir |
 	"we create the cmajorPatches folder in the documents folder if it not exists"
 	cmajorPatchesDir := (FileLocator documents / 'cmajorPatches')
 		                    ensureCreateDirectory.
@@ -85,18 +102,20 @@ LibFaust >> createCMajorFileFromString: aString buffer: errorMsg withName: aName
 	fileOutput := patchDir asAbsolute pathString , '/' , aName
 	              , '.cmajor'.
 
-	myArgv := ExternalAddress arrayOfStringsFrom: {
-			          '-lang'.
-			          'cmajor'.
-			          '-cn' ,
-			          aName ,
-			          '-o'.
-			          fileOutput }.
+	arguments := {
+		             '-lang'.
+		             'cmajor-poly'.
+		             '-cn'.
+		             aName.
+		             '-o'.
+		             fileOutput }.
+	myArgv := ExternalAddress arrayOfStringsFrom: arguments.
 
 	^ [
 	  self
 		  createCMajorFileFromString: aString
 		  buffer: errorMsg
+		  argumentCount: arguments size
 		  arguments: myArgv ] ensure: [ myArgv freeArrayOfStrings ]
 ]
 

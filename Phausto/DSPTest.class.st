@@ -16,6 +16,30 @@ DSPTest >> testChannelCountsComeFromTheCompiledProgram [
 ]
 
 { #category : 'tests' }
+DSPTest >> testCreateCmajorFXPatchNamed [
+
+	| dsp dir file source |
+	dir := FileLocator documents / 'cmajorPatches' / 'PhaustoFXExportTest'.
+	dsp := (PhMultiplicator new
+		        inputL: Wire new;
+		        inputR: (PhHSlider new label: 'gain' init: 0.5 min: 0 max: 1 step: 0.01))
+		       stereo asDsp.
+	[
+	file := dsp createCmajorFXPatchNamed: 'PhaustoFXExportTest'.
+	source := file contents.
+	self assert: (dir / 'PhaustoFXExportTest.cmajorpatch') exists.
+	self assert: (source includesSubstring: 'processor PhaustoFXExportTest').
+	self assert: (source includesSubstring: 'input stream float32 input0').
+	self assert: (source includesSubstring: 'input event float32 event_gain').
+	self assert: (source includesSubstring: '-cn PhaustoFXExportTest').
+	self deny: (source includesSubstring: 'poly-dsp.cmajor').
+	self deny: (source includesSubstring: 'Connect the wrapper') ]
+		ensure: [
+			dsp destroy.
+			dir ensureDeleteAll ]
+]
+
+{ #category : 'tests' }
 DSPTest >> testCreateFromString [
 
 	| dsp |

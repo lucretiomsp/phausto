@@ -717,33 +717,27 @@ DSP >> createChannelAdapterNamed: aString [
 
 { #category : 'exporting' }
 DSP >> createCmajorFXPatchNamed: aName [
-	"the .cmajorpatch file is always generated "
+	"Writes <Documents>/cmajorPatches/<aName>/ with the .cmajorpatch manifest and
+	 <aName>.cmajor, the Faust processor alone: audio in, audio out,
+	 no MIDI or voice wrapper. Answers the .cmajor file; fails loudly when libfaust
+	 did not write it."
 
-	| cmajorPatchesDir patchDir stringToTrim streamToTrim newString trimIndex fileToWrite |
-	cmajorPatchesDir := (FileLocator documents / 'cmajorPatches')
-		                    ensureCreateDirectory.
-	patchDir := (cmajorPatchesDir / aName) ensureCreateDirectory.
-	fileToWrite := patchDir / (aName , '.cmajor').
+	| fileToWrite errorBuffer generated |
+	fileToWrite := FileLocator documents / 'cmajorPatches' / aName
+	               / (aName , '.cmajor').
+	fileToWrite parent ensureCreateDirectory.
+	fileToWrite ensureDelete.
 
-	"delete the file if the file already exists and create another one. maybe should we ask for overwrite?"
-	fileToWrite exists ifTrue: [ fileToWrite delete ].
-
-	CmajorPatch  asCmajorPatchFileNamed: aName hasMIDI: false.
-	"self asCmajorPolyWrapperFor: aName."
-	"return true if the .cmajor file has been  generated"
-	LibFaust uniqueInstance
-		createCMajorMIDIFileFromString: self generatedCode
-		withName: aName.
-	streamToTrim := fileToWrite readStream.
-	stringToTrim := streamToTrim contents.
-	trimIndex := (stringToTrim findString: 'future') - 1.
-	newString := stringToTrim truncateTo: trimIndex.
-	fileToWrite delete.
-	fileToWrite writeStream
-		nextPutAll: newString , 'future';
-		cr;
-		nextPutAll: '*/';
-		close
+	CmajorPatch asCmajorPatchFileNamed: aName hasMIDI: false.
+	errorBuffer := ByteArray new: 4096.
+	generated := LibFaust uniqueInstance
+		             createCMajorFileFromString: self generatedCode
+		             buffer: errorBuffer
+		             withName: aName.
+	(generated and: [ fileToWrite exists ]) ifFalse: [
+		self error: 'Cmajor export of ' , aName , ' failed: '
+			, (errorBuffer copyUpTo: 0) asString ].
+	^ fileToWrite
 ]
 
 { #category : 'exporting' }

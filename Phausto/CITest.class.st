@@ -43,8 +43,15 @@ CITest >> tearDown [
 { #category : 'tests' }
 CITest >> testCmajorExportCI [
 
-exp :=  LibFaust uniqueInstance createCMajorFileFromString: 'process = 1 ;' withName: 'emptyPatch'.
-	self assert: exp equals: false
+	| file |
+	exp := LibFaust uniqueInstance
+		       createCMajorFileFromString: 'process = 1 ;'
+		       withName: 'emptyPatch'.
+	file := FileLocator documents / 'cmajorPatches' / 'emptyPatch'
+	        / 'emptyPatch.cmajor'.
+	self assert: exp.
+	self assert: file exists.
+	self assert: (file contents includesSubstring: 'processor emptyPatch')
 ]
 
 { #category : 'tests' }
