@@ -81,14 +81,22 @@ PhTX81ZPanel class >> openOn: aSynth [
 
 { #category : 'layout' }
 PhTX81ZPanel class >> wordmarkPolygons [
-	"the FAUST wordmark of faust-tx81z (web/gui/faust-wordmark.js) on its 380 x 100 grid; the hole of the A turns the other way"
+	"PHAUSTO, in the block letters of the FAUST wordmark of faust-tx81z (web/gui/faust-wordmark.js): 18 unit strokes, 60 unit letters 20 apart, on a 100 unit high grid. Holes (P, A, O) turn the other way round, so the fill leaves them empty"
 
-	^ #( #( 0 0 60 0 60 18 18 18 18 41 52 41 52 59 18 59 18 100 0 100 )
-	     #( 80 100 80 0 140 0 140 100 122 100 122 62 98 62 98 100 )
-	     #( 98 18 98 44 122 44 122 18 )
-	     #( 160 0 178 0 178 82 202 82 202 0 220 0 220 100 160 100 )
-	     #( 240 0 300 0 300 18 258 18 258 41 300 41 300 100 240 100 240 82 282 82 282 59 240 59 )
-	     #( 320 0 380 0 380 18 359 18 359 100 341 100 341 18 320 18 ) )
+	^ #( #( 0 0 60 0 60 59 18 59 18 100 0 100 ) #( 18 18 18 41 42 41 42 18 )
+	     #( 80 0 98 0 98 41 122 41 122 0 140 0 140 100 122 100 122 59 98 59 98 100 80 100 )
+	     #( 160 100 160 0 220 0 220 100 202 100 202 62 178 62 178 100 ) #( 178 18 178 44 202 44 202 18 )
+	     #( 240 0 258 0 258 82 282 82 282 0 300 0 300 100 240 100 )
+	     #( 320 0 380 0 380 18 338 18 338 41 380 41 380 100 320 100 320 82 362 82 362 59 320 59 )
+	     #( 400 0 460 0 460 18 439 18 439 100 421 100 421 18 400 18 )
+	     #( 480 0 540 0 540 100 480 100 ) #( 498 18 498 82 522 82 522 18 ) )
+]
+
+{ #category : 'layout' }
+PhTX81ZPanel class >> wordmarkWidth [
+	"in grid units: the wordmark is drawn 34 pixels high, as the CSS .maker"
+
+	^ 540
 ]
 
 { #category : 'building' }
@@ -590,7 +598,7 @@ PhTX81ZPanel >> paintCentre: aPainter [
 
 { #category : 'painting' }
 PhTX81ZPanel >> paintHeader: aPainter [
-	"the name plate: the striped logo, the tagline, the badge and the FAUST wordmark; then the maroon and teal stripes"
+	"the name plate: the striped logo, the tagline, the badge and the PHAUSTO wordmark; then the maroon and teal stripes"
 
 	| logoFace logoWidth taglineX badgeWidth badgeRight wordmarkLeft |
 	logoFace := aPainter faceFamily: PhTX81ZTheme logoFamily weight: AeFontWeight extraBold slant: AeFontSlant italic stretch: AeFontStretch normal.
@@ -608,7 +616,7 @@ PhTX81ZPanel >> paintHeader: aPainter [
 		size: 11
 		spacing: 2.5
 		color: PhTX81ZTheme printDim.
-	wordmarkLeft := self class designExtent x - 24 - (380 * 0.34).
+	wordmarkLeft := self class designExtent x - 24 - (self class wordmarkWidth * 0.34).
 	self paintWordmarkAt: wordmarkLeft @ 15 scale: 0.34 on: aPainter.
 	badgeRight := wordmarkLeft - 14.
 	badgeWidth := (aPainter widthOf: '8 VOICE POLY' size: 11 spacing: 2) + 18.

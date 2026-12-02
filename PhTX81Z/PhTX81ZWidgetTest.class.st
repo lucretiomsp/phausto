@@ -179,3 +179,16 @@ PhTX81ZWidgetTest >> testVoiceList [
 	list clickedAt: (list itemRectangle: 20) center.
 	self assert: chosen equals: 116
 ]
+
+{ #category : 'tests' }
+PhTX81ZWidgetTest >> testWordmarkFitsItsGrid [
+
+	| xs ys |
+	xs := PhTX81ZPanel wordmarkPolygons flatCollect: [ :each | (1 to: each size by: 2) collect: [ :i | each at: i ] ].
+	ys := PhTX81ZPanel wordmarkPolygons flatCollect: [ :each | (2 to: each size by: 2) collect: [ :i | each at: i ] ].
+	self assert: xs min equals: 0.
+	self assert: xs max equals: PhTX81ZPanel wordmarkWidth.
+	self assert: ys min equals: 0.
+	self assert: ys max equals: 100.
+	PhTX81ZPanel wordmarkPolygons do: [ :each | self assert: each size even ]
+]
