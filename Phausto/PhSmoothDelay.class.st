@@ -15,13 +15,14 @@ Class {
 
 { #category : 'converting' }
 PhSmoothDelay >> asBox [
+	"de.sdelay(n, it, d) expects all three arguments in samples"
 
-	|  finalBox delayInSamples interpInSamples sampleRate |
+	| finalBox delayInSamples interpInSamples sampleRate |
 	sampleRate := PhSampleRate new.
 	delayInSamples := self delayLength asBox * sampleRate.
-	interpInSamples := interpolationTime * sampleRate.
-	
-	finalBox := self maxDelayLength asBox , self interpolationTime asBox
+	interpInSamples := self interpolationTime asBox * sampleRate.
+
+	finalBox := self maxDelayLength asBox , interpInSamples asBox
 	            , delayInSamples asBox , self input asBox connectTo:
 		            self code asBox.
 	^ finalBox
