@@ -10,7 +10,7 @@ Class {
 UtilitiesTest >> testDictionaryAsCmajorEventEndpoint [
 
 	| slider button resultSlider resultButton |
-	resultSlider := 'input event float32 event_ADSREnvAttack [[ name: "ADSREnvAttack", group: "/v:MyApp/ADSREnvAttack", min: 0.001f, max: 2.0f, init: 0.001f, step: 1.0f ]];'.
+	resultSlider := 'input event float32 event_ADSREnvAttack [[ name: "ADSREnvAttack", min: 0.001f, max: 2.0f, init: 0.001f, step: 1.0f ]];'.
 	slider := Dictionary new.
 	slider
 		add: #min -> 0.001;
@@ -29,7 +29,7 @@ UtilitiesTest >> testDictionaryAsCmajorEventEndpoint [
 		add: #shortname -> 'gate';
 		add: #type -> 'button'.
 
-	resultButton := 'input event float32 event_gate [[ name: "gate", group: "/v:MyApp/gate", text: "gate", boolean ]];'.
+	resultButton := 'input event float32 event_gate [[ name: "gate", text: "gate", boolean ]];'.
 	self assert: slider asCmajorEventEndpoint equals: resultSlider.
 	self assert: button asCmajorEventEndpoint equals: resultButton
 ]
@@ -128,11 +128,11 @@ UtilitiesTest >> testDictionaryAsCmajorListofUIEndpoints [
 	parameters add: #ADSREnvSustain -> sustain.
 	parameters add: #ADSREnvuLevel -> level.
 
-	result := 'input event float32 event_ADSREnvuLevel [[ name: "ADSREnvuLevel", group: "/v:MyApp/ADSREnvuLevel", min: 0.0f, max: 1.0f, init: 0.5f, step: 0.001f ]];
-input event float32 event_ADSREnvRelease [[ name: "ADSREnvRelease", group: "/v:MyApp/ADSREnvRelease", min: 0.0f, max: 3.0f, init: 0.3f, step: 0.001f ]];
-input event float32 event_ADSREnvAttack [[ name: "ADSREnvAttack", group: "/v:MyApp/ADSREnvAttack", min: 0.001f, max: 2.0f, init: 0.001f, step: 1.0f ]];
-input event float32 event_ADSREnvSustain [[ name: "ADSREnvSustain", group: "/v:MyApp/ADSREnvSustain", min: 0.0f, max: 1.0f, init: 0.5f, step: 0.001f ]];
-input event float32 event_ADSREnvDecay [[ name: "ADSREnvDecay", group: "/v:MyApp/ADSREnvDecay", min: 0.001f, max: 2.0f, init: 0.2f, step: 1.0f ]];
+	result := 'input event float32 event_ADSREnvuLevel [[ name: "ADSREnvuLevel", min: 0.0f, max: 1.0f, init: 0.5f, step: 0.001f ]];
+input event float32 event_ADSREnvRelease [[ name: "ADSREnvRelease", min: 0.0f, max: 3.0f, init: 0.3f, step: 0.001f ]];
+input event float32 event_ADSREnvAttack [[ name: "ADSREnvAttack", min: 0.001f, max: 2.0f, init: 0.001f, step: 1.0f ]];
+input event float32 event_ADSREnvSustain [[ name: "ADSREnvSustain", min: 0.0f, max: 1.0f, init: 0.5f, step: 0.001f ]];
+input event float32 event_ADSREnvDecay [[ name: "ADSREnvDecay", min: 0.001f, max: 2.0f, init: 0.2f, step: 1.0f ]];
 '.
 
 	self assert: parameters asCmajorListOfUIEndpoints equals: result
@@ -235,11 +235,11 @@ UtilitiesTest >> testDictionaryAsCmajorPolyWrapper [
 	result := 'graph Synth [[ main ]]
 {
 input event std::midi::Message midiIn [[ name: "MIDI input" ]];
-input event float32 event_ADSREnvuLevel [[ name: "ADSREnvuLevel", group: "/v:MyApp/ADSREnvuLevel", min: 0.0f, max: 1.0f, init: 0.5f, step: 0.001f ]];
-input event float32 event_ADSREnvRelease [[ name: "ADSREnvRelease", group: "/v:MyApp/ADSREnvRelease", min: 0.0f, max: 3.0f, init: 0.3f, step: 0.001f ]];
-input event float32 event_ADSREnvAttack [[ name: "ADSREnvAttack", group: "/v:MyApp/ADSREnvAttack", min: 0.001f, max: 2.0f, init: 0.001f, step: 1.0f ]];
-input event float32 event_ADSREnvSustain [[ name: "ADSREnvSustain", group: "/v:MyApp/ADSREnvSustain", min: 0.0f, max: 1.0f, init: 0.5f, step: 0.001f ]];
-input event float32 event_ADSREnvDecay [[ name: "ADSREnvDecay", group: "/v:MyApp/ADSREnvDecay", min: 0.001f, max: 2.0f, init: 0.2f, step: 1.0f ]];
+input event float32 event_ADSREnvuLevel [[ name: "ADSREnvuLevel", min: 0.0f, max: 1.0f, init: 0.5f, step: 0.001f ]];
+input event float32 event_ADSREnvRelease [[ name: "ADSREnvRelease", min: 0.0f, max: 3.0f, init: 0.3f, step: 0.001f ]];
+input event float32 event_ADSREnvAttack [[ name: "ADSREnvAttack", min: 0.001f, max: 2.0f, init: 0.001f, step: 1.0f ]];
+input event float32 event_ADSREnvSustain [[ name: "ADSREnvSustain", min: 0.0f, max: 1.0f, init: 0.5f, step: 0.001f ]];
+input event float32 event_ADSREnvDecay [[ name: "ADSREnvDecay", min: 0.001f, max: 2.0f, init: 0.2f, step: 1.0f ]];
 
 output stream float<2> out;
 let voiceCount = 16;

@@ -166,6 +166,17 @@ DSP class >> register: aDsp [
 
 ]
 
+{ #category : 'exporting' }
+DSP class >> removeCmajorGroupsIn: aCmajorFile [
+	"Rewrites aCmajorFile without the group annotations libfaust puts on every endpoint"
+
+	| source |
+	source := aCmajorFile contents.
+	aCmajorFile ensureDelete.
+	aCmajorFile writeStreamDo: [ :stream |
+		stream nextPutAll: (self withoutCmajorGroups: source) ]
+]
+
 { #category : 'accessing' }
 DSP class >> rendererType [
 
@@ -194,6 +205,23 @@ DSP class >> uninitializedException [
 { #category : 'class initialization' }
 DSP class >> unregister: aDsp [
 	self initializedDSPs remove: aDsp ifAbsent: [ ]
+]
+
+{ #category : 'exporting' }
+DSP class >> withoutCmajorGroups: aCmajorSource [
+	"libfaust annotates every endpoint with its Faust path, group: ""/MyApp/feedback"",
+	 and Cmajor shows that path in front of the slider name: drop the annotation"
+
+	| marker start end close |
+	marker := ', group: "'.
+	^ String streamContents: [ :out |
+			  start := 1.
+			  [
+				  (end := aCmajorSource findString: marker startingAt: start) > 0 and: [
+					  (close := aCmajorSource indexOf: $" startingAt: end + marker size) > 0 ] ] whileTrue: [
+					  out nextPutAll: (aCmajorSource copyFrom: start to: end - 1).
+					  start := close + 1 ].
+			  out nextPutAll: (aCmajorSource copyFrom: start to: aCmajorSource size) ]
 ]
 
 { #category : 'API - accessing' }
@@ -737,6 +765,7 @@ DSP >> createCmajorFXPatchNamed: aName [
 	(generated and: [ fileToWrite exists ]) ifFalse: [
 		self error: 'Cmajor export of ' , aName , ' failed: '
 			, (errorBuffer copyUpTo: 0) asString ].
+	self class removeCmajorGroupsIn: fileToWrite.
 	^ fileToWrite
 ]
 
@@ -762,7 +791,8 @@ DSP >> createCmajorMIDIPatchNamed: aName [
 	streamToTrim := fileToWrite readStream.
 	stringToTrim := streamToTrim contents.
 	trimIndex := (stringToTrim findString: 'future') - 1.
-	newString := stringToTrim truncateTo: trimIndex.
+	newString := self class withoutCmajorGroups:
+		             (stringToTrim truncateTo: trimIndex).
 	fileToWrite delete.
 	fileToWrite writeStream
 		nextPutAll: newString , 'future';

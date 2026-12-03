@@ -33,7 +33,9 @@ DSPTest >> testCreateCmajorFXPatchNamed [
 	self assert: (source includesSubstring: 'input event float32 event_gain').
 	self assert: (source includesSubstring: '-cn PhaustoFXExportTest').
 	self deny: (source includesSubstring: 'poly-dsp.cmajor').
-	self deny: (source includesSubstring: 'Connect the wrapper') ]
+	self deny: (source includesSubstring: 'Connect the wrapper').
+	self assert: (source includesSubstring: '[[ name: "gain", min: 0.0f').
+	self deny: (source includesSubstring: 'group:') ]
 		ensure: [
 			dsp destroy.
 			dir ensureDeleteAll ]
@@ -133,4 +135,13 @@ DSPTest >> testUninitializedDestroyAnnouncesNothing [
 	dsp announcer when: PhDspDestroyed do: [ :ann | count := count + 1 ] for: self.
 	dsp destroy.
 	self assert: count equals: 0
+]
+
+{ #category : 'tests' }
+DSPTest >> testWithoutCmajorGroups [
+
+	self
+		assert: (DSP withoutCmajorGroups:
+				 'input event float32 event_feedback [[ name: "feedback", group: "/MyApp/feedback", min: 0.0f ]];')
+		equals: 'input event float32 event_feedback [[ name: "feedback", min: 0.0f ]];'
 ]

@@ -2,6 +2,7 @@ Extension { #name : 'Dictionary' }
 
 { #category : '*Phausto' }
 Dictionary >> asCmajorEventEndpoint [
+	"No group annotation: Cmajor shows it in front of the slider name (/v:MyApp/...)"
 
 	| endpoint |
 	endpoint := WriteStream on: String new.
@@ -9,9 +10,7 @@ Dictionary >> asCmajorEventEndpoint [
 		nextPutAll: 'input event float32 event_';
 		nextPutAll: (self at: #label);
 		nextPutAll: ' [[ name: "';
-		nextPutAll: (self at: #label);
-		nextPutAll: '", group: "/v:';
-		nextPutAll: (self at: #address) allButFirst .
+		nextPutAll: (self at: #label).
 
 	(self at: #type) = 'button'
 		ifTrue: [
