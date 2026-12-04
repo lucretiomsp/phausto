@@ -38,6 +38,13 @@ ManifestPhausto class >> ruleInconsistentMethodClassificationRuleV1FalsePositive
 ]
 
 { #category : 'code-critics' }
+ManifestPhausto class >> ruleMethodSourceContainsLinefeedsRuleV1FalsePositive [
+
+	<ignoreForCoverage>
+	^ #(#(#(#RGMethodDefinition #(#DSPTest #testWithoutCmajorGroups #false)) #'2026-12-04T16:24:24.684165+01:00') )
+]
+
+{ #category : 'code-critics' }
 ManifestPhausto class >> rulePrecedenceRuleV1FalsePositive [
 
 	<ignoreForCoverage>

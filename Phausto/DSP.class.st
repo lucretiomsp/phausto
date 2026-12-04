@@ -58,6 +58,27 @@ DSP class >> belaExportFolder: aFileReference [
 	belaExportFolder := aFileReference
 ]
 
+{ #category : 'testing' }
+DSP class >> blockUsesInvalidDSP: aBlock [
+	"Answer whether aBlock (a callback, typically) captured an invalid DSP: as its receiver, as a
+	 copied value (or inside the temp vector of a written temp), or in its outer context"
+
+	| candidates |
+	(aBlock isKindOf: BlockClosure) ifFalse: [ ^ false ].
+	candidates := OrderedCollection with: aBlock receiver.
+	1 to: aBlock numCopiedValues do: [ :index |
+			| value |
+			value := aBlock copiedValueAt: index.
+			candidates add: value.
+			value class == Array ifTrue: [ candidates addAll: value ] ].
+	aBlock outerContext ifNotNil: [ :context |
+			candidates add: context receiver.
+			[ 1 to: context numTemps do: [ :index | candidates add: (context tempAt: index) ] ]
+				on: Error
+				do: [ :error | "an odd context: what we have is enough" ] ].
+	^ candidates anySatisfy: [ :each | self isInvalid: each ]
+]
+
 { #category : 'instance creation' }
 DSP class >> create: aStringWithFaustCode [
 	"create a new dsp from a string with valid Faust code"
@@ -101,9 +122,10 @@ DSP class >> destroyMutex [
 ]
 
 { #category : 'class initialization' }
-DSP class >> initialize [ 
+DSP class >> initialize [
 
-defaultName := '/MyApp/'
+	defaultName := '/MyApp/'.
+	self registerForSessionStartUp
 ]
 
 { #category : 'accessing' }
@@ -136,6 +158,14 @@ Smalltalk
 		open
 ]
 
+{ #category : 'testing' }
+DSP class >> isInvalid: anObject [
+	"Answer whether anObject is a DSP whose native object no longer exists (null handle), as
+	 every DSP of the previous session after an image restart"
+
+	^ (anObject isKindOf: DSP) and: [ anObject isNull ]
+]
+
 { #category : 'accessing' }
 DSP class >> juceExportFolder [
 	"Where export2JuceWithName: writes one project per plugin."
@@ -160,10 +190,32 @@ DSP class >> paramException [
 		  , PhaustoDynamicEngine uniqueInstance getLastError "
 ]
 
+{ #category : 'system startup' }
+DSP class >> purgeInvalidDSPs [
+	"Remove from the registry every DSP whose native object no longer exists (null handle),
+	 marking it as not initialized. Answer the DSPs removed"
+
+	| invalid |
+	invalid := #(  ).
+	self destroyMutex critical: [
+			invalid := self initializedDSPs select: [ :each | each isNull ].
+			invalid do: [ :each | each isInitialized: false ].
+			self initializedDSPs removeAll: invalid ].
+	^ invalid asArray
+]
+
 { #category : 'class initialization' }
 DSP class >> register: aDsp [
 	self initializedDSPs add: aDsp
 
+]
+
+{ #category : 'system startup' }
+DSP class >> registerForSessionStartUp [
+	"Ask the session manager to send #startUp: to the class at each image start, so that
+	 DSPs whose native object did not survive the restart are dropped from the registry"
+
+	SessionManager default register: (ClassSessionHandler forClassNamed: self name)
 ]
 
 { #category : 'exporting' }
@@ -189,6 +241,42 @@ DSP class >> rendererType [
 	OSPlatform current family = #Windows ifTrue: [ rtype := 1 ].
 	OSPlatform current family = #Unix ifTrue: [ rtype := 1 ].
 	^ rtype
+]
+
+{ #category : 'system startup' }
+DSP class >> runStartUpCleanups [
+	"Run every <phaustoStartUp> method on its class. A failing one is reported on the Transcript
+	 and does not stop the others, nor the image start-up"
+
+	self startUpCleanupMethods do: [ :method |
+			[ method methodClass instanceSide perform: method selector ]
+				on: Error
+				do: [ :error |
+						('Phausto start-up cleanup {1} failed: {2}' format: {
+								 method printString.
+								 error messageText }) traceCr ] ]
+]
+
+{ #category : 'system startup' }
+DSP class >> startUp: resuming [
+	"When the image starts again, every native DSP of the previous session is gone and FFI has
+	 nulled their handles. Drop them from the registry, then let every package forget the ones
+	 it still holds (class-side methods tagged <phaustoStartUp>, see #runStartUpCleanups), so
+	 that they and their generated code can be garbage collected"
+
+	resuming ifFalse: [ ^ self ].
+	self purgeInvalidDSPs.
+	self runStartUpCleanups
+]
+
+{ #category : 'system startup' }
+DSP class >> startUpCleanupMethods [
+	"The class-side methods tagged <phaustoStartUp>: each one forgets the invalid DSPs its class
+	 holds. Packages add theirs without Phausto knowing about them"
+
+	^ ((Pragma allNamed: #phaustoStartUp)
+		   collect: [ :each | each method ]
+		   thenSelect: [ :each | each methodClass isClassSide ]) asArray
 ]
 
 { #category : 'exceptions' }

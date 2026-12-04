@@ -46,6 +46,20 @@ PhaustoEngine class >> allSynths [
 	^ allSynths 
 ]
 
+{ #category : 'system startup' }
+PhaustoEngine class >> forgetInvalidTpDSPs [
+	"After an image restart the DSP each engine class remembers has no native object any more"
+
+	<phaustoStartUp>
+	self withAllSubclassesDo: [ :each | each forgetInvalidTpDsp ]
+]
+
+{ #category : 'system startup' }
+PhaustoEngine class >> forgetInvalidTpDsp [
+
+	(DSP isInvalid: tpDsp) ifTrue: [ tpDsp := nil ]
+]
+
 { #category : 'class initialization' }
 PhaustoEngine class >> initialize [ 
 

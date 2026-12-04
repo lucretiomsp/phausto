@@ -59,6 +59,15 @@ PhaustoDynamicEngine class >> ffiLibrary [
 	^ self class
 ]
 
+{ #category : 'system startup' }
+PhaustoDynamicEngine class >> forgetInvalidDSPs [
+	"After an image restart the DSPs remembered here have no native object any more"
+
+	<phaustoStartUp>
+	(DSP isInvalid: dsp) ifTrue: [ dsp := nil ].
+	(DSP isInvalid: dspPlaying) ifTrue: [ dspPlaying := nil ]
+]
+
 { #category : 'accessing' }
 PhaustoDynamicEngine class >> sampleRate [
 
