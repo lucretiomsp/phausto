@@ -126,6 +126,12 @@ DSPTest >> testParameterSetReadsRealFaustJSON [
 		equals: #( 'SquareOscFreq' 'SquareOscuLevel' ) asSet
 ]
 
+{ #category : 'tests' }
+DSPTest >> testPhDac [
+
+self deny: (SquareOsc new => PhTranspose new => PhDAC new ) isNull.
+]
+
 { #category : 'tests - destroy' }
 DSPTest >> testUninitializedDestroyAnnouncesNothing [
 
