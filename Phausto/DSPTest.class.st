@@ -7,6 +7,13 @@ Class {
 }
 
 { #category : 'tests' }
+DSPTest >> StestPhDac [
+
+self deny: (SquareOsc new => PhTranspose new => PhDAC new ) isNull
+
+]
+
+{ #category : 'tests' }
 DSPTest >> testChannelCountsComeFromTheCompiledProgram [
 
 	| monoToStereo |
@@ -129,7 +136,8 @@ DSPTest >> testParameterSetReadsRealFaustJSON [
 { #category : 'tests' }
 DSPTest >> testPhDac [
 
-self deny: (SquareOsc new => PhTranspose new => PhDAC new ) isNull.
+self deny: (SquareOsc new => PhTranspose new => PhDAC new ) isNull
+
 ]
 
 { #category : 'tests - destroy' }
