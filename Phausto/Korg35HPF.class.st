@@ -43,7 +43,7 @@ Korg35HPF >> initialize [
 	super initialize.
 	fr := PhHSlider new
 		      label: self label , 'Fr'
-		      init: 1
+		      init: 0.001
 		      min: 0.001
 		      max: 1
 		      step: 0.001.
