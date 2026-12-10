@@ -43,7 +43,7 @@ Korg35LPF >> initialize [
 	self processExpression: 'process = ve.korg35LPF;'.
 	fr := PhHSlider new
 		      label: self label , 'Fr'
-		      init: 0.001
+		      init: 1
 		      min: 0
 		      max: 1
 		      step: 0.001.
