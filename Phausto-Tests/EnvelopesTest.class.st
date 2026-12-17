@@ -6,6 +6,12 @@ Class {
 }
 
 { #category : 'tests' }
+EnvelopesTest >> testADSREnvAsDsp [
+
+	self deny: ADSREnv new asDsp isNull
+]
+
+{ #category : 'tests' }
 EnvelopesTest >> testADSREnvBiasAsDsp [
 	"new version of faust libs must be bundled to pass this test"
 

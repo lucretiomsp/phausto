@@ -96,6 +96,12 @@ EffectsTest >> testFreeverbDemoAsDsp [
 ]
 
 { #category : 'tests' }
+EffectsTest >> testFreeverbMonoAsDsp [
+
+	self deny: FreeverbMono new asDsp isNull
+]
+
+{ #category : 'tests' }
 EffectsTest >> testGateDemoAsDsp [
 
 	self deny: Gate_Demo new asDsp isNull 
@@ -129,6 +135,12 @@ EffectsTest >> testKbRomRev1AsDsp [
 EffectsTest >> testLatchDemoAsDsp [
 
 	self deny: Latch_Demo new asDsp isNull 
+]
+
+{ #category : 'tests' }
+EffectsTest >> testOScrsDemoAsDsp [
+
+	self deny: Oscrs_Demo new asDsp isNull
 ]
 
 { #category : 'tests' }
@@ -229,6 +241,12 @@ EffectsTest >> testSmoothDelayAsDsp [
 ]
 
 { #category : 'tests' }
+EffectsTest >> testSoftClipQaudraticAsDsp [
+
+	self deny: SoftClipQuadratic new asDsp isNull
+]
+
+{ #category : 'tests' }
 EffectsTest >> testSpectralTiltDemoAsDsp [
 
 	self deny: Spectral_Tilt_Demo new asDsp isNull 
@@ -257,6 +275,12 @@ EffectsTest >> testTwinOScDemoAsDsp [
 EffectsTest >> testVelvetNoiseDemoAsDsp [
 
 	self deny: Velvet_Noise_Demo new asDsp isNull 
+]
+
+{ #category : 'tests' }
+EffectsTest >> testVirtualAnalogOscillatorDemoAsDsp [
+
+	self deny: Virtual_Analog_Oscillator_Demo new asDsp isNull
 ]
 
 { #category : 'tests' }

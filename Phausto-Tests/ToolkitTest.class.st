@@ -21,6 +21,12 @@ ToolkitTest >> testPh2BlocksChainDsp [
 ]
 
 { #category : 'tests' }
+ToolkitTest >> testPhCaptureAsDsp [
+
+	self deny: PhCapture new asDsp isNull
+]
+
+{ #category : 'tests' }
 ToolkitTest >> testPhCounterAsDsp [
 
 	self deny: PhTkCounter new asDsp  isNull 
@@ -81,6 +87,12 @@ ToolkitTest >> testPhSequencerasDsp [
 ]
 
 { #category : 'tests' }
+ToolkitTest >> testPhSubBeatAsDsp [
+
+	self deny: PhSubBeat new asDsp isNull
+]
+
+{ #category : 'tests' }
 ToolkitTest >> testPhSyncTrig [
 
 	self deny: PhSyncTrig new asDsp isNull
@@ -90,6 +102,12 @@ ToolkitTest >> testPhSyncTrig [
 ToolkitTest >> testPhTkCounterAsDsp [
 
 	self deny: PhTkCounter new asDsp isNull  
+]
+
+{ #category : 'tests' }
+ToolkitTest >> testPulseGateAsDsp [
+
+	self deny: PulseGate new asDsp isNull
 ]
 
 { #category : 'tests' }

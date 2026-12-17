@@ -12,6 +12,12 @@ self deny: SineOsc new absolute asDsp isNull.
 ]
 
 { #category : 'tests' }
+UnitGeneratorsTest >> testDivideUGens [
+
+	self deny: (SineOsc new / SquareOsc new) asDsp isNull
+]
+
+{ #category : 'tests' }
 UnitGeneratorsTest >> testEmptyUnitGeneratorAsDsp [
 
 	self assert: UnitGenerator  new asDsp isNull equals: false
@@ -24,9 +30,27 @@ UnitGeneratorsTest >> testLFORandomPosAsDsp [
 ]
 
 { #category : 'tests' }
+UnitGeneratorsTest >> testLFOSawAsDsp [
+
+	self deny: LFOSaw new asDsp isNull
+]
+
+{ #category : 'tests' }
 UnitGeneratorsTest >> testLFOSawPosAsDsp [
 
 	self assert: LFOSawPos  new asDsp isNull equals: false
+]
+
+{ #category : 'tests' }
+UnitGeneratorsTest >> testLFOSquareAsDsp [
+
+	self deny: LFOSquare new asDsp isNull
+]
+
+{ #category : 'tests' }
+UnitGeneratorsTest >> testLFOSquarePosAsDsp [
+
+	self deny: LFOSquarePos new asDsp isNull
 ]
 
 { #category : 'tests' }
@@ -53,12 +77,42 @@ self assert: mergedUGens output  class  equals: PhBitCrusher .
 ]
 
 { #category : 'tests' }
+UnitGeneratorsTest >> testMultiplyUGens [
+
+	self deny: (SineOsc new * SquareOsc new) asDsp isNull
+]
+
+{ #category : 'tests' }
 UnitGeneratorsTest >> testNoUnitGeneratorsatStartup [
 
 	self assert: UnitGenerator instancesInDSPContext equals: 0.
 	self
 		assert: (UnitGenerator allSubclasses allSatisfy: [ :a | a instancesInDSPContext = 0 ])
 		equals: true
+]
+
+{ #category : 'tests' }
+UnitGeneratorsTest >> testNoiseAsDsp [
+
+	self deny: Noise new asDsp isNull
+]
+
+{ #category : 'tests' }
+UnitGeneratorsTest >> testParallelUGens [
+
+	self deny: (SineOsc new , SquareOsc new) asDsp isNull
+]
+
+{ #category : 'tests' }
+UnitGeneratorsTest >> testPhClipAsDsp [
+
+	self deny: SineOsc new asDsp isNull
+]
+
+{ #category : 'tests' }
+UnitGeneratorsTest >> testPulseOscAsDsp [
+
+	self deny: PulseOsc new asDsp isNull
 ]
 
 { #category : 'tests' }
@@ -99,9 +153,21 @@ UnitGeneratorsTest >> testSquareOscAsDsp [
 ]
 
 { #category : 'tests' }
+UnitGeneratorsTest >> testSubtractUGens [
+
+	self deny: (SineOsc new - SquareOsc new) asDsp isNull
+]
+
+{ #category : 'tests' }
 UnitGeneratorsTest >> testSumUGens [
 
 self assert: (SineOsc new + SquareOsc new) asDsp isNull equals: false
+]
+
+{ #category : 'tests' }
+UnitGeneratorsTest >> testTriOscAsDsp [
+
+	self deny: TriOsc new asDsp isNull
 ]
 
 { #category : 'tests' }

@@ -30,6 +30,12 @@ BasicLibTest >> testPhTestAndHoldAsDsp [
 ]
 
 { #category : 'tests' }
+BasicLibTest >> testPulseAsDsp [
+
+	self deny: Pulse new asDsp isNull
+]
+
+{ #category : 'tests' }
 BasicLibTest >> testPulsenAsDsp [
 
 	self assert: Pulsen new asDsp isNull equals: false

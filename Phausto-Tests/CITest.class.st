@@ -33,6 +33,12 @@ CITest >> setUp [
 			PhaustoDynamicEngine uniqueInstance win32LibraryName } traceCr ]
 ]
 
+{ #category : 'running' }
+CITest >> tearDown [
+
+	BoxAPI uniqueInstance destroyLibContext
+]
+
 { #category : 'tests' }
 CITest >> testCmajorExportCI [
 

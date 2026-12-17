@@ -24,9 +24,33 @@ PhysicalModelTest >> testDjembeAsDsp [
 ]
 
 { #category : 'tests' }
+PhysicalModelTest >> testElecGuitarAsDsp [
+
+	self deny: ElecGuitar new asDsp isNull
+]
+
+{ #category : 'tests' }
+PhysicalModelTest >> testF2lAsDsp [
+
+	self deny: PhF2l new asDsp isNull
+]
+
+{ #category : 'tests' }
+PhysicalModelTest >> testFrenchBellAsDsp [
+
+	self deny: FrenchBell new asDsp isNull
+]
+
+{ #category : 'tests' }
 PhysicalModelTest >> testGuitarAsDsp [
 
 	self deny: Guitar new asDsp isNull 
+]
+
+{ #category : 'tests' }
+PhysicalModelTest >> testImpulseExcitationAsDsp [
+
+	self deny: PhImpulseExcitation new asDsp isNull
 ]
 
 { #category : 'tests' }
@@ -156,4 +180,10 @@ PhysicalModelTest >> testStrikeModelAsDsp [
 PhysicalModelTest >> testViolinMIDIAsDsp [
 
 	self assert: ViolinMIDI new asDsp isNull equals: false
+]
+
+{ #category : 'tests' }
+PhysicalModelTest >> testViolinModelAsDsp [
+
+	self deny: ViolinModel new asDsp isNull
 ]

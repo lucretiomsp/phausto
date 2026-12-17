@@ -327,6 +327,22 @@ event_ADSREnvDecay -> voices.event_ADSREnvDecay;
 ]
 
 { #category : 'tests' }
+UtilitiesTest >> testFileIsAudioFile [
+
+	| file |
+	file := (TurboPhausto turboSamplesFolder , 'clap/B-Clap.wav') asFileReference.
+	self assert: file isAudioFile
+]
+
+{ #category : 'tests' }
+UtilitiesTest >> testFolderHasAudioFiles [
+
+	| folder |
+	folder := TurboPhausto turboSamplesFolder asFileReference children at: 1.
+	self assert: folder hasAudioFiles
+]
+
+{ #category : 'tests' }
 UtilitiesTest >> testPrefixasSymbolWithSuffix [
 
 self assert:( 'Kick' asSymbolWithSuffix: 'Gate') equals: #KickGate

@@ -6,6 +6,30 @@ Class {
 }
 
 { #category : 'tests' }
+PhaustoUITest >> testPhHBargraphAsBox [
+
+	self deny: PhHBarGraph new asBox isNull
+]
+
+{ #category : 'tests' }
+PhaustoUITest >> testPhHButtonAsBox [
+
+	| button |
+	button := PhButton new label: 'Button'.
+	self deny: button asBox isNull
+]
+
+{ #category : 'tests' }
+PhaustoUITest >> testPhHCheckBoxAsBox [
+
+	| checkBox |
+	checkBox := PhCheckbox new label: 'CheckBox'.
+
+	self assert: checkBox asBox isNull equals: false.
+	self assert: (checkBox label includesSubstring: '~checkbox')
+]
+
+{ #category : 'tests' }
 PhaustoUITest >> testPhHSliderAsBox [
 
 	| slider |
@@ -20,6 +44,12 @@ PhaustoUITest >> testPhNumEntryAsBox [
 .
 
 	self assert: PhNumEntry new asBox isNull equals: false
+]
+
+{ #category : 'tests' }
+PhaustoUITest >> testPhVBargraphAsBox [
+
+	self deny: PhVBarGraph new asBox isNull
 ]
 
 { #category : 'tests' }
@@ -38,4 +68,12 @@ PhaustoUITest >> testSymbolAsPhButtonContructVerticalSlider [
 	slider := #MySlider asPhButton .
 
 	self assert: slider isNull equals: false
+]
+
+{ #category : 'tests' }
+PhaustoUITest >> testSymbolAsPhHSliderContructVerticalSlider [
+
+	| slider |
+	slider := #MySlider asPhHSlider.
+	self deny: slider isNull
 ]

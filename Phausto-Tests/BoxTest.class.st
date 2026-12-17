@@ -6,6 +6,14 @@ Class {
 }
 
 { #category : 'tests' }
+BoxTest >> TODOtestFMod [
+
+	self assert: 1 equals: 0.
+	"it doesnt work for an error in the Faust compiler - please check"
+	self deny: (1 asBox fMod: 2 asBox) asDsp isNull
+]
+
+{ #category : 'tests' }
 BoxTest >> testAbs [
 
 	self deny: (1 asBox abs) asDsp isNull 
@@ -52,6 +60,14 @@ BoxTest >> testCos [
 ]
 
 { #category : 'tests' }
+BoxTest >> testCreateFromString [
+
+	| dsp |
+	dsp := DSP create: 'import("stdfaust.lib"); process = os.square(440);'.
+	self deny: dsp isNull
+]
+
+{ #category : 'tests' }
 BoxTest >> testDb2Linear [
 
 	self deny: 60 asBox db2linear isNull 
@@ -94,6 +110,12 @@ BoxTest >> testLE [
 ]
 
 { #category : 'tests' }
+BoxTest >> testLT [
+
+	self deny: (2 asBox < 1 asBox) asDsp isNull
+]
+
+{ #category : 'tests' }
 BoxTest >> testLibContextIsFalseAtStartup [
 
 	self deny:  PhBox libContext
@@ -118,6 +140,24 @@ BoxTest >> testMax [
 ]
 
 { #category : 'tests' }
+BoxTest >> testMidiKey2Hz [
+
+	self deny: 60 asBox midikey2hz isNull
+]
+
+{ #category : 'tests' }
+BoxTest >> testMin [
+
+	self deny: (1 asBox min: 2 asBox) asDsp isNull
+]
+
+{ #category : 'tests' }
+BoxTest >> testNE [
+
+	self deny: (2 asBox notEqualTo: 1 asBox) asDsp isNull
+]
+
+{ #category : 'tests' }
 BoxTest >> testRint [
 
 	self deny: 1 asBox rInt asDsp isNull
@@ -139,4 +179,10 @@ BoxTest >> testSin [
 BoxTest >> testSqrt [
 
 	self deny: 1 asBox sqrt asDsp isNull
+]
+
+{ #category : 'tests' }
+BoxTest >> testlinear2db [
+
+	self deny: 60 asBox linear2db isNull
 ]

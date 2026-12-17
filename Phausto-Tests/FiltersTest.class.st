@@ -18,6 +18,24 @@ FiltersTest >> testAllPass_fcomb [
 ]
 
 { #category : 'tests' }
+FiltersTest >> testAllPass_fcomb1a [
+
+	self deny: Allpass_FComb1a new asDsp isNull
+]
+
+{ #category : 'tests' }
+FiltersTest >> testAllPass_fcomb5 [
+
+	self deny: Allpass_FComb5 new asDsp isNull
+]
+
+{ #category : 'tests' }
+FiltersTest >> testDcBlocker [
+
+	self deny: DcBlocker new asDsp isNull
+]
+
+{ #category : 'tests' }
 FiltersTest >> testDcBlockerAt [ 
 
 	self deny: PhDcBlockerAt new asDsp isNull 
@@ -30,15 +48,45 @@ FiltersTest >> testDiodeLadder [
 ]
 
 { #category : 'tests' }
+FiltersTest >> testFbCombFilter [
+
+	self deny: FbCombFilter new asDsp isNull
+]
+
+{ #category : 'tests' }
 FiltersTest >> testFb_Comb [
 
 	self assert: Fb_Comb new asDsp isNull equals: false
 ]
 
 { #category : 'tests' }
+FiltersTest >> testFb_FComb [
+
+	self deny: Fb_FComb new asDsp isNull
+]
+
+{ #category : 'tests' }
+FiltersTest >> testFb_FCombFilter [
+
+	self deny: FbCombFilter new asDsp isNull
+]
+
+{ #category : 'tests' }
+FiltersTest >> testFfCombFilter [
+
+	self deny: FfCombFilter new asDsp isNull
+]
+
+{ #category : 'tests' }
 FiltersTest >> testFf_Comb [
 
 	self assert: Ff_Comb new asDsp isNull equals: false
+]
+
+{ #category : 'tests' }
+FiltersTest >> testFf_FComb [
+
+	self deny: Ff_FComb new asDsp isNull
 ]
 
 { #category : 'tests' }

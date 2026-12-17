@@ -18,6 +18,12 @@ SignalsTest >> testPhBusAsDsp [
 ]
 
 { #category : 'tests' }
+SignalsTest >> testPhInterpolateAsDsp [
+
+	self deny: PhInterpolate new asDsp isNull
+]
+
+{ #category : 'tests' }
 SignalsTest >> testPhOnePoleSwitchingAsDsp [
 
 	self deny: PhOnePoleSwitching new asDsp isNull

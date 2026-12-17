@@ -18,6 +18,12 @@ SynthsTest >> testCombStringAsBox [
 ]
 
 { #category : 'tests' }
+SynthsTest >> testDubDubAsBox [
+
+	self deny: DubDub new asDsp isNull
+]
+
+{ #category : 'tests' }
 SynthsTest >> testFm4OpAsBox [
 
 	self assert: Fm4Op new asDsp isNull equals: false
@@ -27,6 +33,12 @@ SynthsTest >> testFm4OpAsBox [
 SynthsTest >> testHatAsBox [
 
 	self assert: Hat new asDsp isNull equals: false
+]
+
+{ #category : 'tests' }
+SynthsTest >> testKickAsBox [
+
+	self deny: Kick new asDsp isNull
 ]
 
 { #category : 'tests' }

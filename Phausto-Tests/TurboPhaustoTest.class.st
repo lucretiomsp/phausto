@@ -12,6 +12,24 @@ TurboPhaustoTest >> testAcidAsBox [
 ]
 
 { #category : 'tests' }
+TurboPhaustoTest >> testChordyAsBox [
+
+	self deny: Chordy new asDsp isNull
+]
+
+{ #category : 'tests' }
+TurboPhaustoTest >> testFm2OpAsBox [
+
+	self deny: Fm2Op new asDsp isNull
+]
+
+{ #category : 'tests' }
+TurboPhaustoTest >> testGreyHoleDWAsBox [
+
+	self deny: GreyHoleDW new asDsp isNull
+]
+
+{ #category : 'tests' }
 TurboPhaustoTest >> testHooverAsBox [
 
 	self assert: TpHoover new asDsp isNull equals: false
@@ -79,4 +97,10 @@ TurboPhaustoTest >> testTpSamplerPLUSAsBox [
 
 	self assert: pathToFolder exists.
 	self deny: TpSamplerPLUS new asDsp isNull
+]
+
+{ #category : 'tests' }
+TurboPhaustoTest >> testTurboSamplesFolderExists [
+
+	self assert: TurboPhausto samplesFolderExists
 ]
