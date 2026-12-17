@@ -16,10 +16,11 @@ BaselineOfPhausto >> baseline: spec [
 			spec postLoadDoIt: #copyLibraries.
 
 			spec package: 'Phausto' with: [ spec postLoadDoIt: #copyTurboSamples ].
+			spec package: 'Phausto-Tests' with: [ spec requires: #( 'Phausto' ) ].
 
-			spec group: 'default' with: #( 'Phausto' ).
+			spec group: 'default' with: #( 'Phausto' 'Phausto-Tests' ).
 
-			spec group: 'ci' with: #( 'Phausto' ) ]
+			spec group: 'ci' with: #( 'Phausto' 'Phausto-Tests' ) ]
 ]
 
 { #category : 'utilities' }
