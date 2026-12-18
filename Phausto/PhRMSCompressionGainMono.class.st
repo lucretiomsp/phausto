@@ -26,8 +26,8 @@ Class {
 { #category : 'converting' }
 PhRMSCompressionGainMono >> asBox [
 
-	^ self input asBox , self strength asBox 
-	  , self threshold asBox , self attack asBox , self release asBox , self knee asBox , self prePost  asBox 
+	^  self strength asBox 
+	  , self threshold asBox , self attack asBox , self release asBox , self knee asBox , self prePost  asBox , self input asBox 
 		  connectTo: super asBox
 ]
 

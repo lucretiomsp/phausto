@@ -20,8 +20,8 @@ Class {
 PhGateMono >> asBox [
 
 
-	 ^ (self input asBox , self threshold asBox , self attack asBox
-, self hold asBox , self release asBox connectTo: super asBox)
+	 ^ (self threshold asBox , self attack asBox
+, self hold asBox , self release asBox , self input asBox connectTo: super asBox)
 ]
 
 { #category : 'accessing' }

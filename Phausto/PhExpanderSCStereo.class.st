@@ -31,10 +31,10 @@ Class {
 { #category : 'converting' }
 PhExpanderSCStereo >> asBox [
 
-	^ self inputL asBox , self inputR asBox , self strength asBox
+	^ self strength asBox
 	  , self threshold asBox , self range asBox , self attack asBox
 	  , self release asBox , self hold asBox , self knee asBox
-	  , self prePost asBox , self link asBox , self scSwitch asBox , self scSignal asBox connectTo: super asBox
+	  , self prePost asBox , self link asBox , self scSwitch asBox , self scSignal asBox , self inputL asBox , self inputR asBox connectTo: super asBox
 ]
 
 { #category : 'initialization' }

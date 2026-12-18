@@ -33,8 +33,8 @@ Class {
 { #category : 'converting' }
 PhRMSFBFFCompressorGainStereo >> asBox [
 
-	^ self inputL asBox , self inputR asBox , self strength asBox , self threshold asBox , self attack asBox , self release asBox
-	  , self knee asBox , self prePost asBox , self link asBox , self fbff asBox , Wire new  asBox connectTo:
+	^  self strength asBox , self threshold asBox , self attack asBox , self release asBox
+	  , self knee asBox , self prePost asBox , self link asBox , self fbff asBox , Wire new  asBox , self inputL asBox , self inputR asBox connectTo:
 		  super asBox
 ]
 

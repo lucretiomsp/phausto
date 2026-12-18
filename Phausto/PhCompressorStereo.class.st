@@ -18,8 +18,8 @@ Class {
 { #category : 'converting' }
 PhCompressorStereo >> asBox [
 
-	^ self inputL asBox , self inputR asBox , self ratio asBox
-	  , self threshold asBox , self attack asBox , self release asBox
+	^  self ratio asBox
+	  , self threshold asBox , self attack asBox , self release asBox ,  self inputL asBox , self inputR asBox 
 		  connectTo: super asBox
 ]
 

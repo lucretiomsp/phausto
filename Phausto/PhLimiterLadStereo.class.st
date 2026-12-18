@@ -19,8 +19,8 @@ Class {
 { #category : 'converting' }
 PhLimiterLadStereo >> asBox [
 
-	^ self input asBox , self ceiling asBox
-	  , self attack asBox , self hold asBox , self release asBox
+	^ self ceiling asBox
+	  , self attack asBox , self hold asBox , self release asBox , self inputL asBox , self inputR asBox
 		  connectTo: super asBox
 ]
 

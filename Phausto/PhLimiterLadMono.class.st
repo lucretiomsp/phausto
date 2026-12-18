@@ -19,8 +19,8 @@ Class {
 { #category : 'converting' }
 PhLimiterLadMono >> asBox [
 
-	^ self inputL asBox , self inputR asBox ,  self ceiling asBox , self attack asBox
-	  , self hold asBox , self release asBox connectTo: super asBox
+	^ self ceiling asBox , self attack asBox
+	  , self hold asBox , self release asBox , self input asBox connectTo: super asBox
 ]
 
 { #category : 'initialization' }

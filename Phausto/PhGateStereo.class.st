@@ -20,8 +20,8 @@ Class {
 PhGateStereo >> asBox [
 
 
-	^ self inputL asBox , self inputR asBox , self threshold asBox
-	  , self attack asBox , self hold asBox , self release asBox
+	^ self threshold asBox
+	  , self attack asBox , self hold asBox , self release asBox , self inputL asBox , self inputR asBox
 		  connectTo: super asBox
 ]
 
