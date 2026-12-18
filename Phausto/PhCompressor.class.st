@@ -48,7 +48,7 @@ PhCompressor >> initialize [
 	inputR := 0.
 	ratio := PhHSlider new
 		         label: 'CompressorRatio'
-		         values: #( 4 1 10 0.1 ).
+		         values: #( 4 1 16 0.1 ).
 	threshold := PhHSlider new
 		             label: 'CompressorThreshold'
 		             values: #( -6 -60 0 0.1 ).

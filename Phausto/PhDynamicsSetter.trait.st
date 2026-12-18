@@ -9,7 +9,25 @@ Trait {
 }
 
 { #category : 'LiveCoding-ExtraParams' }
+PhDynamicsSetter >> attack: aNumberOrABoxOrASymbol [
+
+	self paramSetter value: aNumberOrABoxOrASymbol
+]
+
+{ #category : 'LiveCoding-ExtraParams' }
 PhDynamicsSetter >> ratio: aNumberOrABoxOrASymbol [
+
+	self paramSetter value: aNumberOrABoxOrASymbol
+]
+
+{ #category : 'LiveCoding-ExtraParams' }
+PhDynamicsSetter >> release: aNumberOrABoxOrASymbol [
+
+	self paramSetter value: aNumberOrABoxOrASymbol
+]
+
+{ #category : 'LiveCoding-ExtraParams' }
+PhDynamicsSetter >> threshold: aNumberOrABoxOrASymbol [
 
 	self paramSetter value: aNumberOrABoxOrASymbol
 ]
