@@ -36,7 +36,7 @@ PhLimiterLadStereo >> initializeProcessExpression [
 
 	| peStream |
 	peStream := ReadWriteStream on: ''.
-	peStream << 'process = co.limiter_lad_mono('.
+	peStream << 'process = co.limiter_lad_stereo('.
 	self ld printOn: peStream.
 	peStream << ');'.
 	processExpression := peStream contents

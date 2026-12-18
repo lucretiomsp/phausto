@@ -32,11 +32,11 @@ PhLimiterLadMono >> initialize [
 ]
 
 { #category : 'initialization' }
-PhLimiterLadMono >> initializeProcessExpression [ 
+PhLimiterLadMono >> initializeProcessExpression [
 
-| peStream |
-peStream := ReadWriteStream on: ''.
-	peStream << 'process = co.limiter_lad_stereo('.
+	| peStream |
+	peStream := ReadWriteStream on: ''.
+	peStream << 'process = co.limiter_lad_mono('.
 	self ld printOn: peStream.
 	peStream << ');'.
 	processExpression := peStream contents
