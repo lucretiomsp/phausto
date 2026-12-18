@@ -18,8 +18,8 @@ Class {
 { #category : 'converting' }
 PhCompressorMono >> asBox [
 
-	^ self input asBox , self ratio asBox
-	  , self threshold asBox , self attack asBox , self release asBox
+	^ self ratio asBox
+	  , self threshold asBox , self attack asBox , self release asBox , self input asBox
 		  connectTo: super asBox
 ]
 
@@ -28,5 +28,5 @@ PhCompressorMono >> initialize [
 
 	super initialize.
 	processExpression := 'process = co.compressor_mono;'.
-	input := 0 .
+	input := Wire new .
 ]
