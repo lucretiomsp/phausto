@@ -5,6 +5,8 @@ More about compressors on [Wikipedia](http://en.wikipedia.org/wiki/Dynamic_range
 Class {
 	#name : 'PhCompressor',
 	#superclass : 'UnitGenerator',
+	#traits : 'PhInputSetter',
+	#classTraits : 'PhInputSetter classTrait',
 	#instVars : [
 		'lad',
 		'ratio',

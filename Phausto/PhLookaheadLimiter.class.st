@@ -6,6 +6,8 @@ A lookahead limiter delays the audio signal by a few milliseconds while simultan
 Class {
 	#name : 'PhLookaheadLimiter',
 	#superclass : 'PhCompressor',
+	#traits : 'PhInputSetter',
+	#classTraits : 'PhInputSetter classTrait',
 	#instVars : [
 		'n',
 		'ld',

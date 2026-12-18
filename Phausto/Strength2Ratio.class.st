@@ -4,6 +4,8 @@ Converts a ratio to a strength.
 Class {
 	#name : 'Strength2Ratio',
 	#superclass : 'UnitGenerator',
+	#traits : 'PhInputSetter',
+	#classTraits : 'PhInputSetter classTrait',
 	#instVars : [
 		'strength'
 	],

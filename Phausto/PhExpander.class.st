@@ -7,6 +7,8 @@ This improves clarity, punch, and perceived detail in audio.
 Class {
 	#name : 'PhExpander',
 	#superclass : 'PhCompressor',
+	#traits : 'PhInputSetter',
+	#classTraits : 'PhInputSetter classTrait',
 	#instVars : [
 		'maxHold',
 		'range'
