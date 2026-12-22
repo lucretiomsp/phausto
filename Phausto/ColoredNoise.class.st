@@ -10,6 +10,8 @@ If you want a smoother or more realistic spectral shape, increase N (e.g., 16–
 Class {
 	#name : 'ColoredNoise',
 	#superclass : 'UnitGenerator',
+	#traits : 'PhAlphaSetter',
+	#classTraits : 'PhAlphaSetter classTrait',
 	#instVars : [
 		'alpha'
 	],
