@@ -10,6 +10,8 @@ Sparse noise generator. Random impulses in the amplitude range -1 to 1 are gener
 Class {
 	#name : 'SparseNoise',
 	#superclass : 'Noise',
+	#traits : 'PhFrequencySetter',
+	#classTraits : 'PhFrequencySetter classTrait',
 	#instVars : [
 		'frequency'
 	],
@@ -18,10 +20,25 @@ Class {
 	#tag : 'Noises'
 }
 
+{ #category : 'converting' }
+SparseNoise >> asBox [
+
+	| intermediateBox finalBox |
+	intermediateBox := super asBox.
+	finalBox := self frequency asBox connectTo: intermediateBox.
+	^ finalBox * self uLevel asBox
+]
+
+{ #category : 'accessing' }
+SparseNoise >> frequency [ 
+
+^ frequency
+]
+
 { #category : 'initialization' }
 SparseNoise >> initialize [
 
 	super initialize.
-	frequency := 1.
+	frequency := PhSlider new label: self label , 'Frequency' values: #(18 10 800 0.1).
 	processExpression := 'process = no.sparse_noise;'
 ]
