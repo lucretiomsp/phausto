@@ -1,5 +1,5 @@
 "
-Polyphonic synth plugin type. A Strategy that carries configuration: voiceCount (default 8, at least 2). Create it with PhPolySynthPluginType voices: 12, or export with DSP >> export2JuceWithName:polyphony:. The synth facts (MIDI in, no input bus, Instrument categories) come from PhSynthPluginType.
+Polyphonic synth plugin type. A Strategy that carries configuration: voiceCount (default 8, at least 2). Create it with PhPolySynthPluginType voices: 12 and pass it to DSP >> export2JuceWithName:type:. The synth facts (MIDI in, no input bus, Instrument categories) come from PhSynthPluginType.
 
 The voices live in Faust. faustMinimalPolyInlined.h provides mydsp_poly, which allocates, steals, frees and mixes the voices. The generated handleMidi only routes note on, note off and all notes off to keyOn, keyOff and allNotesOff.
 
@@ -23,6 +23,12 @@ Class {
 { #category : 'defaults' }
 PhPolySynthPluginType class >> defaultVoiceCount [
 	^ 8
+]
+
+{ #category : 'instance creation' }
+PhPolySynthPluginType class >> voices: anInteger [
+
+	^ self new voices: anInteger
 ]
 
 { #category : 'accessing' }
@@ -102,15 +108,6 @@ PhPolySynthPluginType >> faustArchitectureFileName [
 PhPolySynthPluginType >> initialize [
 	super initialize.
 	voiceCount := self class defaultVoiceCount
-]
-
-{ #category : 'initialization' }
-PhPolySynthPluginType >> initializeWithVoiceCount: anInteger [
-	"Fail Fast: a single mydsp_poly voice steals itself on every overlapping note."
-
-	(anInteger isInteger and: [ anInteger >= 2 ]) ifFalse: [
-		^ self error: 'PolySynth needs at least 2 voices; use PhMonoSynthPluginType for one.' ].
-	voiceCount := anInteger
 ]
 
 { #category : 'accessing' }
