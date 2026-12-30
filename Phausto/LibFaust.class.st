@@ -33,6 +33,24 @@ LibFaust >> createBelaCppFileFromString: aFaustProgram architecturePath: anArchi
 		arguments: { '-i'. '-a'. anArchitecturePath. '-lang'. 'cpp'. '-o'. anOutputPath }
 ]
 
+{ #category : 'export - c' }
+LibFaust >> createCFileFromString: aFaustProgram className: aName architecturePath: anArchitecturePath outputPath: anOutputPath [
+	"libfaust writes aFaustProgram as C, wrapped in the architecture file, to anOutputPath.
+	 aName (-cn) names the C struct and ends every function name. No -i: the architecture is
+	 already inlined. Uses the bundled Faust libraries, like the live DSPs.
+	 Answers libfaust's message, empty when it had nothing to say."
+
+	^ self generateAuxFilesFromString: aFaustProgram arguments: {
+			  '-a'.
+			  anArchitecturePath.
+			  '-lang'.
+			  'c'.
+			  '-cn'.
+			  aName.
+			  '-o'.
+			  anOutputPath } , BoxAPI faustImportArguments
+]
+
 { #category : 'export - cmajor' }
 LibFaust >> createCMajorFileFromString: aString [
 |errorBuffer|

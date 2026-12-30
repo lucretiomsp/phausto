@@ -37,7 +37,8 @@ Class {
 	],
 	#classInstVars : [
 		'juceExportFolder',
-		'belaExportFolder'
+		'belaExportFolder',
+		'cExportFolder'
 	],
 	#category : 'Phausto-DSP',
 	#package : 'Phausto',
@@ -77,6 +78,20 @@ DSP class >> blockUsesInvalidDSP: aBlock [
 				on: Error
 				do: [ :error | "an odd context: what we have is enough" ] ].
 	^ candidates anySatisfy: [ :each | self isInvalid: each ]
+]
+
+{ #category : 'export - c' }
+DSP class >> cExportFolder [
+	"Where export2CWithName: writes one folder per name."
+
+	^ cExportFolder ifNil: [ FileLocator documents / 'faust2C' ]
+]
+
+{ #category : 'export - c' }
+DSP class >> cExportFolder: aFileReference [
+	"nil restores the default."
+
+	cExportFolder := aFileReference
 ]
 
 { #category : 'instance creation' }
@@ -164,6 +179,19 @@ DSP class >> isInvalid: anObject [
 	 every DSP of the previous session after an image restart"
 
 	^ (anObject isKindOf: DSP) and: [ anObject isNull ]
+]
+
+{ #category : 'export - c' }
+DSP class >> isValidCIdentifier: aString [
+	"True when aString can name a C type: ASCII letters, digits and underscores, not starting
+	 with a digit, and not a C keyword."
+
+	aString isEmptyOrNil ifTrue: [ ^ false ].
+	aString first isDigit ifTrue: [ ^ false ].
+	(aString allSatisfy: [ :each | each asInteger < 128 and: [ each isAlphaNumeric or: [ each = $_ ] ] ]) ifFalse: [ ^ false ].
+	^ (#( 'auto' 'break' 'case' 'char' 'const' 'continue' 'default' 'do' 'double' 'else' 'enum' 'extern' 'float' 'for' 'goto' 'if'
+	      'inline' 'int' 'long' 'register' 'restrict' 'return' 'short' 'signed' 'sizeof' 'static' 'struct' 'switch' 'typedef'
+	      'union' 'unsigned' 'void' 'volatile' 'while' ) includes: aString) not
 ]
 
 { #category : 'accessing' }
@@ -1026,6 +1054,31 @@ DSP >> destroy [
 			PhaustoDynamicEngine uniqueInstance destroyDSP: self.
 			destroyed := true ].
 	destroyed ifTrue: [ self announceDestroyed ]
+]
+
+{ #category : 'export - c' }
+DSP >> export2CWithName: aName [
+	"Writes <cExportFolder>/<aName>/<aName>.c, a self-contained C99 file with the functions
+	 new<aName>, init<aName>, compute<aName>, buildUserInterface<aName>, delete<aName>...
+	 It has no audio driver, MIDI or voices: the host program brings those. Answers the .c file.
+	 aName becomes part of C names, and libfaust does not check it, so I do.
+	 Fails loudly: libfaust can answer true without writing anything."
+
+	| file message |
+	generatedCode ifNil: [ self error: 'This DSP has no Faust code to export' ].
+	(self class isValidCIdentifier: aName) ifFalse: [
+		self error: aName printString , ' is not a valid C name: use letters, digits and _' ].
+	file := self class cExportFolder / aName / (aName , '.c').
+	file parent ensureCreateDirectory.
+	file ensureDelete.
+	message := [
+		           LibFaust uniqueInstance
+			           createCFileFromString: generatedCode
+			           className: aName
+			           architecturePath: (PhPluginType architectureFolder / 'faustMinimalInlined.c') fullName
+			           outputPath: file fullName ] ifCurtailed: [ file ensureDelete ].
+	file exists ifFalse: [ self error: 'libfaust did not write ' , file fullName , ': ' , message ].
+	^ file
 ]
 
 { #category : 'exporting' }
