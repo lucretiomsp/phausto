@@ -69,7 +69,7 @@ PhEditorExportIntegrationTest >> setUp [
 PhEditorExportIntegrationTest >> sourceFile: aString [
 	"Spelled out, not taken from DSP >> sourceFolderFor:, so a wrong folder in the exporter fails here."
 
-	^ FileLocator documents / 'faust2Juce' / self pluginName / 'Source' / aString
+	^ FileLocator documents / 'phausto2juce' / self pluginName / 'Source' / aString
 ]
 
 { #category : 'helpers' }
@@ -88,7 +88,7 @@ process = os.square(freq) * en.ar(0.01, release, gate) * gain <: _, _;'
 { #category : 'helpers' }
 PhEditorExportIntegrationTest >> tearDown [
 
-	(FileLocator documents / 'faust2Juce' / self pluginName) ensureDeleteAll.
+	(FileLocator documents / 'phausto2juce' / self pluginName) ensureDeleteAll.
 	super tearDown
 ]
 
@@ -111,7 +111,7 @@ PhEditorExportIntegrationTest >> testExportRejectsMoreChannelsThanTheBuses [
 		should: [ quad export2JuceWithName: self pluginName type: self pluginType ]
 		raise: Error
 		withExceptionDo: [ :error | self assert: (error messageText includesSubstring: 'inputs') ].
-	self deny: (FileLocator documents / 'faust2Juce' / self pluginName) exists
+	self deny: (FileLocator documents / 'phausto2juce' / self pluginName) exists
 ]
 
 { #category : 'tests' }
@@ -133,7 +133,7 @@ PhEditorExportIntegrationTest >> testExportWritesBuildScript [
 
 	| script |
 	dsp export2JuceWithName: self pluginName type: self pluginType.
-	script := FileLocator documents / 'faust2Juce' / self pluginName / 'build.cmake'.
+	script := FileLocator documents / 'phausto2juce' / self pluginName / 'build.cmake'.
 	self assert: script exists.
 	self deny: (script contents includes: Character cr)
 ]

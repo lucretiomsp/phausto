@@ -21,7 +21,7 @@ PhJuceExportTest >> exportType: aPluginType [
 
 	| name folder |
 	name := self nameFor: aPluginType.
-	folder := FileLocator documents / 'faust2Juce' / name.
+	folder := FileLocator documents / 'phausto2juce' / name.
 	folder exists ifTrue: [ folder ensureDeleteAll ].
 	exported add: folder.
 	dsp export2JuceWithName: name type: aPluginType.
@@ -55,7 +55,7 @@ PhJuceExportTest >> tearDown [
 PhJuceExportTest >> testBargraphsAreNotParameters [
 
 	self assert: (dsp apvtsParameterControls
-		noneSatisfy: [ :each | (each at: #type) endsWith: 'bargraph' ])
+		noneSatisfy: [ :each | each type endsWith: 'bargraph' ])
 ]
 
 { #category : 'helpers' }
@@ -75,7 +75,7 @@ PhJuceExportTest >> testDescriptorIdsAreUniqueAndSorted [
 	"Ids embed a per-image instance counter, so assert shape, never literals."
 
 	| ids |
-	ids := dsp apvtsParameterControls collect: [ :each | each at: #shortname ].
+	ids := dsp apvtsParameterControls collect: [ :each | each parameterID ].
 	self assert: ids asSet size equals: ids size.
 	self assert: ids asArray equals: ids asSortedCollection asArray
 ]

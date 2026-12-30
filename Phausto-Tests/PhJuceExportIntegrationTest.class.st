@@ -37,7 +37,7 @@ PhJuceExportIntegrationTest >> effectDsp [
 
 { #category : 'helpers' }
 PhJuceExportIntegrationTest >> exportFolder [
-    ^ FileLocator documents / 'faust2Juce' / self exportName
+    ^ FileLocator documents / 'phausto2juce' / self exportName
 ]
 
 { #category : 'helpers' }

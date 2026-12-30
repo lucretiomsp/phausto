@@ -48,7 +48,7 @@ PhJuceExporterTest >> testApvtsControlsSynthKeepsOnlyNonMidi [
     | kept |
     kept := dsp apvtsParameterControlsFrom: self synthJSON for: self synth.
     self
-        assertCollection: (kept collect: [ :c | c at: #shortname ])
+        assertCollection: (kept collect: [ :c | c shortName ])
         hasSameElements: #( 'AREnvAttack' 'AREnvRelease' 'SquareOsc2uLevel' )
 ]
 
@@ -83,7 +83,7 @@ PhJuceExporterTest >> testCMakeUsesIdentity [
     | cmake |
     cmake := dsp asCMakeListsFor: self zitello type: self synth.
     self assert: (cmake includesSubstring: 'project(Zitello VERSION').
-    self assert: (cmake includesSubstring: 'PLUGIN_CODE Zite').
+    self assert: (cmake includesSubstring: 'PLUGIN_CODE ' , self zitello pluginCode).
     self deny: (cmake includesSubstring: 'Fplu')
 ]
 
@@ -123,7 +123,7 @@ PhJuceExporterTest >> testJucerEffectFlags [
 PhJuceExporterTest >> testJucerUsesIdentity [
     | jucer |
     jucer := dsp asJucerFor: self zitello type: self synth.
-    self assert: (jucer includesSubstring: 'pluginCode="Zite"').
+    self assert: (jucer includesSubstring: 'pluginCode="' , self zitello pluginCode , '"').
     self assert: (jucer includesSubstring: 'bundleIdentifier="com.phausto.zitello"').
     self deny: (jucer includesSubstring: 'Fplu')
 ]

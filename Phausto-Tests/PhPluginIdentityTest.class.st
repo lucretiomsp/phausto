@@ -20,21 +20,27 @@ PhPluginIdentityTest >> testCMakeJuceAddPluginUsesIdentity [
     section := DSP new
         cmakeJuceAddPluginFor: identity
         type: PhEffectPluginType new.
-    self assert: (section includesSubstring: 'PLUGIN_CODE Zite').
+    self assert: (section includesSubstring: 'PLUGIN_CODE ' , identity pluginCode).
     self assert: (section includesSubstring: 'BUNDLE_ID com.phausto.zitello').
     self deny: (section includesSubstring: 'Fplu')
 ]
 
 { #category : 'tests' }
 PhPluginIdentityTest >> testPluginCode [
+	"A literal on purpose: hosts find a re-exported plugin by this code, so it must never change."
 
-	self assert: (PhPluginIdentity productName: 'Zitello') pluginCode equals: 'Zite'
+	self assert: (PhPluginIdentity productName: 'Zitello') pluginCode equals: 'Qolk'
 ]
 
 { #category : 'tests' }
-PhPluginIdentityTest >> testPluginCodePadsShortNames [
+PhPluginIdentityTest >> testPluginCodeOfAShortNameHasFourCharacters [
+	"JUCE wants four characters, exactly one of them upper-case, however short the name."
 
-	self assert: (PhPluginIdentity productName: 'Fx') pluginCode equals: 'Fxxx'
+	| code |
+	code := (PhPluginIdentity productName: 'Fx') pluginCode.
+	self assert: code size equals: 4.
+	self assert: code first isUppercase.
+	self assert: (code allButFirst allSatisfy: [ :each | each isLowercase ])
 ]
 
 { #category : 'tests' }

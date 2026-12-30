@@ -8,6 +8,13 @@ Class {
 	#package : 'Phausto-Tests'
 }
 
+{ #category : 'helpers' }
+PhJuceAPVTSExportTest >> controlsOf: aDSP [
+	"Every control the Faust JSON declares, meters included."
+
+	^ (PhParameterSet fromJSON: aDSP getJSON) parameters
+]
+
 { #category : 'running' }
 PhJuceAPVTSExportTest >> setUp [ 
 	"Six continuous controls in a flat vgroup, addresses prefixed /MyApp/."
@@ -35,7 +42,7 @@ PhJuceAPVTSExportTest >> testAllChainControlsBecomeParameters [
 { #category : 'tests' }
 PhJuceAPVTSExportTest >> testCollectorFindsEveryControl [ 
 
-	self assert: dsp apvtsControls size equals: 6
+	self assert: (self controlsOf: dsp) size equals: 6
 ]
 
 { #category : 'tests' }
@@ -46,17 +53,22 @@ PhJuceAPVTSExportTest >> testCollectorRecursesIntoNestedGroups [
 		withDsp: 'import("stdfaust.lib");
 process = hgroup("outer", vgroup("inner", _ * hslider("g", 0.5, 0, 1, 0.01)));'
 		do: [ :d |
-			self assert: (d apvtsControls
-				anySatisfy: [ :c | (c at: #shortname) = 'g' ]) ]
+			self assert: ((self controlsOf: d)
+				anySatisfy: [ :c | c shortName = 'g' ]) ]
 ]
 
 { #category : 'tests' }
-PhJuceAPVTSExportTest >> testCppFloatDefaultsForAbsentKeys [ 
+PhJuceAPVTSExportTest >> testCppFloatDefaultsForAbsentKeys [
+	"Faust declares no range for a button, so the exported row falls back to 0 and 1."
 
-	| c |
-	c := Dictionary new.
-	self assert: (dsp cppFloatAt: #min in: c default: 0) equals: '0.0f'.
-	self assert: (dsp cppFloatAt: #max in: c default: 1) equals: '1.0f'
+	| gate |
+	gate := PhParameter fromFaustItem: (Dictionary newFrom: {
+				         (#type -> 'button').
+				         (#label -> 'gate').
+				         (#shortname -> 'gate').
+				         (#address -> '/MyApp/gate') }).
+	self assert: (dsp cppFloat: gate minValue) equals: '0.0f'.
+	self assert: (dsp cppFloat: gate maxValue) equals: '1.0f'
 ]
 
 { #category : 'tests' }
@@ -80,9 +92,9 @@ PhJuceAPVTSExportTest >> testEveryControlCarriesBothNames [
 	"address feeds MapUI, shortname feeds the APVTS. Both ends must be present
 	 or the parameter is wired at one end only and silently does nothing."
 
-	dsp apvtsControls do: [ :c |
-		self assert: (c includesKey: #address).
-		self assert: (c includesKey: #shortname) ]
+	(self controlsOf: dsp) do: [ :c |
+		self assert: c address notEmpty.
+		self assert: c shortName notEmpty ]
 ]
 
 { #category : 'tests' }
@@ -92,8 +104,8 @@ PhJuceAPVTSExportTest >> testEveryParameterReachesTheTable [
 	| h |
 	h := dsp asPhaustoParamsHeader.
 	dsp apvtsParameterControls do: [ :c |
-		self assert: (h includesSubstring: '"' , (c at: #shortname) , '"').
-		self assert: (h includesSubstring: '"' , (c at: #address) , '"') ]
+		self assert: (h includesSubstring: '"' , c shortName , '"').
+		self assert: (h includesSubstring: '"' , c address , '"') ]
 ]
 
 { #category : 'tests' }
@@ -135,7 +147,7 @@ process = _ * hslider("say \\"hi\\"", 0.5, 0, 1, 0.01);'
 PhJuceAPVTSExportTest >> testPluginTypeIsNotHardcoded [ 
 
 	| cpp |
-	cpp := dsp asPluginProcessorCppAPVTSFor: 'MonoSynth'.
+	cpp := dsp asPluginProcessorCppAPVTSFor: PhMonoSynthPluginType new.
 	self assert: (cpp includesSubstring: 'return new MonoSynthAudioProcessor()').
 	self deny: (cpp includesSubstring: 'EffectAudioProcessor')
 
@@ -146,7 +158,7 @@ PhJuceAPVTSExportTest >> testProcessorCppNoLongerInterpolatesBodies [
 "Under the table design the .cpp is static except for the class name. A stray layout.add means an old emitter survived the refactor."
 
 	| cpp |
-	cpp := dsp asPluginProcessorCppAPVTSFor: 'Effect'.
+	cpp := dsp asPluginProcessorCppAPVTSFor: PhEffectPluginType new.
 	self deny: (cpp includesSubstring: 'layout.add').
 	self assert: (cpp includesSubstring: 'PhaustoParams::createLayout()')
 ]
@@ -156,7 +168,7 @@ PhJuceAPVTSExportTest >> testProcessorCppUsesGeneratedEditor [
 	"GenericAudioProcessorEditor here means PluginEditor.cpp is dead code."
 
 	| cpp |
-	cpp := dsp asPluginProcessorCppAPVTSFor: 'Effect'.
+	cpp := dsp asPluginProcessorCppAPVTSFor: PhEffectPluginType new.
 	self assert: (cpp includesSubstring: 'new EffectAudioProcessorEditor (*this)').
 	self deny: (cpp includesSubstring: 'GenericAudioProcessorEditor')
 ]
@@ -169,10 +181,10 @@ PhJuceAPVTSExportTest >> testRejectsBargraphs [
 		withDsp: 'import("stdfaust.lib");
 process = _ <: attach(_, hbargraph("meter", 0, 1)) , _;'
 		do: [ :d |
-			self assert: (d apvtsControls
-				anySatisfy: [ :c | (c at: #type) = 'hbargraph' ]).
+			self assert: ((self controlsOf: d)
+				anySatisfy: [ :c | c type = 'hbargraph' ]).
 			self deny: (d apvtsParameterControls
-				anySatisfy: [ :c | (c at: #type) = 'hbargraph' ]) ]
+				anySatisfy: [ :c | c type = 'hbargraph' ]) ]
 
 ]
 
@@ -190,11 +202,11 @@ PhJuceAPVTSExportTest >> testSliderRowCarriesBothNamesAndFullRange [
 	| control row |
 	control := dsp apvtsParameterControls first.
 	row := dsp apvtsDescriptorRowFor: control.
-	self assert: (row includesSubstring: '"' , (control at: #shortname) , '"').
-	self assert: (row includesSubstring: '"' , (control at: #address) , '"').
-	self assert: (row includesSubstring: (dsp cppFloat: (control at: #min))).
-	self assert: (row includesSubstring: (dsp cppFloat: (control at: #max))).
-	self assert: (row includesSubstring: (dsp cppFloat: (control at: #init))).
+	self assert: (row includesSubstring: '"' , control shortName , '"').
+	self assert: (row includesSubstring: '"' , control address , '"').
+	self assert: (row includesSubstring: (dsp cppFloat: control minValue)).
+	self assert: (row includesSubstring: (dsp cppFloat: control maxValue)).
+	self assert: (row includesSubstring: (dsp cppFloat: control initValue)).
 	self assert: (row includesSubstring: 'false')
 
 ]

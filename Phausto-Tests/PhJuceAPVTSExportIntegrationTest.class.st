@@ -16,9 +16,11 @@ super setUp.
 ]
 
 { #category : 'running' }
-PhJuceAPVTSExportIntegrationTest >> tearDown [ 
-dsp ifNotNil: [ dsp destroy ].
+PhJuceAPVTSExportIntegrationTest >> tearDown [
+
+	dsp ifNotNil: [ dsp destroy ].
 	dsp := nil.
+	#( 'ApvtsSmoke' 'ApvtsMono' ) do: [ :each | (FileLocator documents / 'phausto2juce' / each) ensureDeleteAll ].
 	super tearDown
 ]
 
@@ -26,8 +28,8 @@ dsp ifNotNil: [ dsp destroy ].
 PhJuceAPVTSExportIntegrationTest >> testExportWritesEverySourceFile [ 
 
 	| folder |
-	dsp export2JuceAPVTSWithName: 'ApvtsSmoke' type: 'Effect'.
-	folder := FileLocator documents / 'faust2Juce' / 'ApvtsSmoke' / 'Source'.
+	dsp export2JuceWithName: 'ApvtsSmoke' type: PhEffectPluginType new.
+	folder := FileLocator documents / 'phausto2juce' / 'ApvtsSmoke' / 'Source'.
 	#( 'PhaustoParams.h' 'PluginProcessor.h' 'PluginProcessor.cpp'
 	   'PluginEditor.h' 'PluginEditor.cpp' 'FaustEffect.h' )
 		do: [ :each |
@@ -41,8 +43,8 @@ PhJuceAPVTSExportIntegrationTest >> testMonoSynthExportWritesMatchingFaustHeader
 	"Catches the hardcoded type: 'Effect' in createFaustEffectHeaderFileNamed:."
 
 	| folder |
-	dsp export2JuceAPVTSWithName: 'ApvtsMono' type: 'MonoSynth'.
-	folder := FileLocator documents / 'faust2Juce' / 'ApvtsMono' / 'Source'.
+	dsp export2JuceWithName: 'ApvtsMono' type: PhMonoSynthPluginType new.
+	folder := FileLocator documents / 'phausto2juce' / 'ApvtsMono' / 'Source'.
 	self assert: (folder / 'FaustMonoSynth.h') exists
 ]
 
@@ -51,8 +53,8 @@ PhJuceAPVTSExportIntegrationTest >> testWrittenHeaderMatchesEmitter [
 	"What lands on disk must be what the emitter produced."
 
 	| folder written |
-	dsp export2JuceAPVTSWithName: 'ApvtsSmoke' type: 'Effect'.
-	folder := FileLocator documents / 'faust2Juce' / 'ApvtsSmoke' / 'Source'.
+	dsp export2JuceWithName: 'ApvtsSmoke' type: PhEffectPluginType new.
+	folder := FileLocator documents / 'phausto2juce' / 'ApvtsSmoke' / 'Source'.
 	written := (folder / 'PhaustoParams.h') contents.
-	self assert: written equals: dsp asPhaustoParamsHeader
+	self assert: written equals: dsp asPhaustoParamsHeader withUnixLineEndings
 ]

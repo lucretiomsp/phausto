@@ -14,10 +14,10 @@ Collaborators: DSP >> createCMakeFileNamed:for:, DSP >> cmakeJuceAddPluginFor:ty
 Example:
 ```language=Pharo
 	(PhPluginIdentity productName: 'Squid Verb') targetName.        ""'SquidVerb'""
-	(PhPluginIdentity productName: 'Squid Verb') pluginCode.        ""'Squi'""
+	(PhPluginIdentity productName: 'Squid Verb') pluginCode.        ""'Cikc'""
 	(PhPluginIdentity productName: 'Squid Verb') bundleIdentifier.  ""'com.phausto.squidverb'""
 ```
-### Known limit: two product names that share their first four letters get the same plugin code.
+### Known limit: the plugin code is a hash of the whole product name, so two names can still share a code, but only by chance, not because they start alike.
 "
 Class {
 	#name : 'PhPluginIdentity',
